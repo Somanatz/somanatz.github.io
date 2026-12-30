@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Somanath Reddy, AI developer and quality reviewer</title>
+<meta name="description" content="Somanath Reddy builds AI applications and reviews AI output for quality. AI development, data work and model evaluation, based in Bengaluru and open to remote, hybrid or relocation.">
+<meta name="author" content="Somanath Reddy Obili Narugari">
+<meta name="theme-color" content="#f5f5f5">
+<link rel="canonical" href="https://somanatz.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://somanatz.github.io/">
+<meta property="og:title" content="Somanath Reddy">
+<meta property="og:description" content="I build AI, then I check its work.">
+<meta property="og:image" content="https://somanatz.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A close view of an amber eye with the name Somanath Reddy">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/sections.css">
+<script>
+  // Decide before first paint whether the opening should play. Kept inline so nothing flashes.
+  (function (d) {
+    var nav = (performance.getEntriesByType('navigation')[0] || {}).type;
+    d.classList.add('js');
+    if (!location.hash && nav !== 'back_forward') {
+      d.classList.add('opening');
+      history.scrollRestoration = 'manual';
+    }
+  })(document.documentElement);
+</script>
+<script type="module" src="js/main.js"></script>
+<link rel="modulepreload" href="js/core/motion.js">
+<link rel="modulepreload" href="js/core/scroll.js">
+<link rel="modulepreload" href="js/core/pen.js">
+<link rel="modulepreload" href="js/core/cut.js">
+<link rel="modulepreload" href="js/core/gl.js">
+<link rel="modulepreload" href="js/core/ink.js">
+<link rel="modulepreload" href="js/lib/greeting.js">
+<link rel="modulepreload" href="js/lib/roles.js">
+<link rel="modulepreload" href="js/lib/clock.js">
+<link rel="modulepreload" href="js/scenes/eye.js">
+<link rel="modulepreload" href="js/sections/hero.js">
+<link rel="modulepreload" href="js/sections/roles.js">
+<link rel="modulepreload" href="js/sections/films.js">
+<link rel="modulepreload" href="js/sections/review.js">
+<link rel="modulepreload" href="js/sections/rewind.js">
+<link rel="modulepreload" href="js/sections/contact.js">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Somanath Reddy Obili Narugari",
+  "alternateName": "Somanath Reddy",
+  "jobTitle": "AI Developer and QA Evaluation Specialist",
+  "url": "https://somanatz.github.io/",
+  "email": "mailto:onsreddy2002@gmail.com",
+  "address": { "@type": "PostalAddress", "addressLocality": "Bengaluru", "addressRegion": "Karnataka", "addressCountry": "IN" },
+  "alumniOf": { "@type": "CollegeOrUniversity", "name": "Chadalawada Ramanamma Engineering College" },
+  "sameAs": ["https://github.com/Somanatz", "https://www.linkedin.com/in/obili-narugari", "https://www.kaggle.com/somanathreddz"]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="bar__name" href="#top">Somanath Reddy</a>
+  <nav class="bar__nav" aria-label="Sections">
+    <a href="#work">Work</a>
+    <a href="#experience">Experience</a>
+    <a href="#credits">Skills</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="bar__resume" href="assets/Somanath-Reddy-Resume.pdf">Resume</a>
+  <button class="bar__motion" type="button" data-motion-toggle hidden>Motion on</button>
+</header>
+
+<details class="menu">
+  <summary><span>Menu</span><span>Close</span></summary>
+  <nav aria-label="Sections, small screens">
+    <a href="#work">Work</a>
+    <a href="#experience">Experience</a>
+    <a href="#credits">Skills</a>
+    <a href="#contact">Contact</a>
+    <a href="assets/Somanath-Reddy-Resume.pdf">Resume</a>
+    <button type="button" data-motion-toggle hidden>Motion on</button>
+  </nav>
+</details>
+
+<!-- The opening. Text is filled in by js/sections/hero.js from js/lib/greeting.js -->
+<div class="opening-title" aria-hidden="true">
+  <p class="opening-title__hello"></p>
+  <p class="opening-title__sub"></p>
+</div>
+<button class="opening-skip" type="button">Skip intro</button>
+
+<main id="main">
+
+  <!-- ============================================================ Hero -->
+  <section class="hero" id="top" aria-label="Introduction">
+    <div class="hero__stage">
+      <canvas class="hero__eye" aria-hidden="true"></canvas>
+      <div class="hero__frame">
+        <img class="still" src="assets/posters/eye.webp" alt="" width="1500" height="606" decoding="async">
+        <p class="hero__note"><span class="hero__note-pointer">The eye is following your cursor.</span> I worked on gaze tracking at <span class="whole">T-Machine</span>.</p>
+      </div>
+      <div class="hero__text">
+        <h1>Somanath Reddy</h1>
+        <div class="hero__side">
+          <p class="hero__pitch" data-pitch>I build AI, then I check its work.</p>
+          <p class="hero__about">AI developer and quality reviewer in Bengaluru, open to remote, hybrid or relocation. Right now I review recorded work for Shift at 95%+ accuracy.</p>
+          <p class="hero__links">
+            <a class="go" href="#work">See the work</a>
+            <a class="go" href="assets/Somanath-Reddy-Resume.pdf">Resume, PDF</a>
+            <a class="go" href="mailto:onsreddy2002@gmail.com">Email me</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ Roles -->
+  <!-- Role text lives in js/lib/roles.js. Without JavaScript the list below still reads. -->
+  <section class="roles" id="roles" aria-labelledby="roles-title">
+    <div class="roles__inner">
+      <h2 id="roles-title">What are you hiring for?</h2>
+      <p class="roles__lead">Pick one and I&rsquo;ll mark up this page for it.</p>
+      <div class="roles__pick" data-roles>
+        <ul class="roles__plain">
+          <li>Data analyst</li>
+          <li>Data engineer</li>
+          <li>AI data auditor</li>
+          <li>AI developer</li>
+          <li>AI tester</li>
+          <li>Cyber security</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ Films -->
+  <section class="work" id="work" aria-labelledby="work-title">
+    <h2 class="work__title depth" id="work-title">Four projects, up close</h2>
+
+    <article class="film film--city" id="ai-finance" data-film="city">
+      <div class="film__stage"><div class="film__sheet">
+        <div class="film__frame" data-guides>
+          <canvas aria-hidden="true"></canvas>
+          <img class="still" src="assets/posters/city.webp" alt="" width="1500" height="700" loading="lazy" decoding="async">
+          <p class="film__clock" aria-hidden="true"></p>
+          <p class="film__sub" aria-hidden="true"></p>
+        </div>
+        <div class="film__card">
+          <h3>AI Finance</h3>
+          <div class="film__about">
+            <p>A <span data-m="developer">Django app</span> that reads someone&rsquo;s spending and warns them before a budget runs out. <span data-m="analyst engineer">Five linked tables become one training set</span>, a small <span data-m="analyst developer">TensorFlow network</span> scores the risk, and <span data-m="engineer">background jobs write the daily, weekly and monthly reports</span>.</p>
+            <p class="film__links"><a class="go" href="https://github.com/Somanatz/AI-Finance-Smart-Financial-Wellness-Platform">Source code</a></p>
+          </div>
+          <form class="model" data-model aria-label="Try the trained overspending model">
+            <p class="model__out"><output data-model-out>&nbsp;</output> <span>risk of overspending, scored live by the trained model</span></p>
+            <label>Share of income spent <input type="range" name="ratio" min="0" max="60" step="1" value="12"><b></b></label>
+            <label>Budget left <input type="range" name="left" min="0" max="1800" step="10" value="620"><b></b></label>
+            <label>This payment <input type="range" name="amount" min="10" max="500" step="5" value="180"><b></b></label>
+          </form>
+        </div>
+      </div></div>
+    </article>
+
+    <article class="film film--library" id="shl" data-film="library">
+      <div class="film__stage"><div class="film__sheet">
+        <div class="film__frame" data-guides>
+          <canvas aria-hidden="true"></canvas>
+          <img class="still" src="assets/posters/library.webp" alt="" width="1120" height="1018" loading="lazy" decoding="async">
+          <p class="film__sub" aria-hidden="true"></p>
+        </div>
+        <div class="film__card">
+          <h3>SHL Recommender</h3>
+          <div class="film__about">
+            <p>Describe a job and it suggests the ten closest hiring tests. <span data-m="engineer">I scraped 44 catalogue pages into 518 clean records</span>, turned each one into a <span data-m="developer analyst">sentence embedding</span>, and served the search through <span data-m="developer engineer">FastAPI</span>.</p>
+            <p class="film__links"><a class="go" href="https://shl-ai-assessment-recommender.streamlit.app/">Live demo</a> <a class="go" href="https://github.com/Somanatz/SHL-AI-Assessment-Recommender">Source code</a> <small>The demo sleeps when unused. Give it a minute to wake.</small></p>
+          </div>
+          <div class="search" data-search>
+            <label>Search it for <select data-search-pick></select></label>
+            <ol data-search-results></ol>
+            <p class="search__note" data-search-note></p>
+          </div>
+        </div>
+      </div></div>
+    </article>
+
+    <article class="film film--face" id="facelock" data-film="face">
+      <div class="film__stage"><div class="film__sheet">
+        <div class="film__frame" data-guides>
+          <canvas aria-hidden="true"></canvas>
+          <img class="still" src="assets/posters/face.webp" alt="" width="980" height="1018" loading="lazy" decoding="async">
+          <svg class="film__ink" aria-hidden="true"></svg>
+          <p class="film__sub" aria-hidden="true"></p>
+        </div>
+        <div class="film__card">
+          <h3>FaceLock</h3>
+          <div class="film__about">
+            <p>Sign in with your face. <span data-m="developer">A separate Flask service finds and straightens the face, then compares it with the stored one</span>, and <span data-m="security tester">the Django login opens only above a set score</span>. <span data-m="security">After three failed tries it asks for the password instead.</span></p>
+            <p><span data-m="security">Too strict locks out the right person. Too loose lets in the wrong one.</span> Where to draw that line is a security question, and the kind of work I want to do more of.</p>
+            <p class="film__tools">DeepFace, <span data-m="developer auditor">OpenCV</span>, Flask, Django</p>
+            <p class="film__links"><a class="go" href="https://github.com/Somanatz/faceLock">Source code</a></p>
+          </div>
+        </div>
+      </div></div>
+    </article>
+
+    <article class="film film--stage" id="quizify" data-film="stage">
+      <div class="film__stage"><div class="film__sheet">
+        <div class="film__frame">
+          <canvas aria-hidden="true"></canvas>
+          <img class="still" src="assets/posters/stage.webp" alt="" width="1500" height="760" loading="lazy" decoding="async">
+          <div class="quiz" data-quiz>
+            <noscript><p>A short quiz about me appears here when JavaScript is on.</p></noscript>
+          </div>
+        </div>
+        <div class="film__card">
+          <h3>Quizify</h3>
+          <div class="film__about">
+            <p>Pick a topic and a difficulty. <span data-m="developer tester">Gemini writes the questions</span>, the app marks your answers and emails the result. I built it twice, in <span data-m="developer">Django and in Streamlit</span>.</p>
+            <p class="film__links"><a class="go" href="https://ai-quizify.streamlit.app/">Live demo</a> <a class="go" href="https://github.com/Somanatz/AI-Quizify">Source code</a> <small>The demo sleeps when unused. Give it a minute to wake.</small></p>
+          </div>
+        </div>
+      </div></div>
+    </article>
+
+    <div class="more" id="more-work">
+      <h3 class="depth">Smaller things I learned from</h3>
+      <ul>
+        <li><a href="https://github.com/Somanatz/Sentiment-Analysis-on-Twitter-Data-Using-Deep-Learning"><b>Tweet sentiment</b><span>A <span data-m="analyst developer">bidirectional LSTM on a set of 1.6 million tweets</span>. <span data-m="analyst auditor tester">78% accuracy on the 320,000 held back for testing.</span></span></a></li>
+        <li><a href="https://github.com/Somanatz/Covid-19-Detection-using-X-Ray-Images-by-implementing-effective-deep-learning-technique."><b>Chest X-ray classifier</b><span>A <span data-m="developer auditor">neural network that sorts 21,025 scans into four groups</span>, built to compare one layer against three.</span></a></li>
+        <li><a href="https://github.com/Somanatz/Face-Detection-Using-OpenCV-with-Webcam"><b>Webcam face detection</b><span>Finds faces in live video with OpenCV. <span data-m="security">Set as a cyber security brief</span> during my data science training.</span></a></li>
+        <li><a href="https://github.com/Somanatz/Blackcofeer-Webscraping"><b>Article scorer</b><span><span data-m="engineer analyst">Fetches articles from a list of links, scores tone and readability, writes a spreadsheet.</span></span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ Reviewer -->
+  <section class="review" id="review" aria-labelledby="review-title">
+    <div class="review__sheet depth-sheet">
+      <div class="review__head">
+        <h2 id="review-title">Be the reviewer</h2>
+        <p>At Soul AI I <span data-m="tester auditor">scored model answers like this one</span>. Click every part you would send back.</p>
+      </div>
+      <div class="review__task" data-review>
+        <p class="review__prompt"><b>Instruction</b> In two sentences, say when and where Chandrayaan-3 landed on the Moon.</p>
+        <p class="review__answer" data-answer><b>Answer</b> Chandrayaan-3 landed on 23 August 2023, near the Moon&rsquo;s north pole. It made India the first country to land on the Moon. The mission was run by ISRO.</p>
+        <noscript><p>Three problems: it landed near the south pole; India was the fourth country to land softly on the Moon; and the answer runs to three sentences when two were asked for.</p></noscript>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ Experience -->
+  <!-- data-from / data-to (YYYY-MM, or "now") drive the fly-back. Newest first. -->
+  <section class="rewind" id="experience" aria-labelledby="rewind-title">
+    <div class="rewind__stage">
+      <canvas class="rewind__floor" aria-hidden="true"></canvas>
+      <div class="rewind__head">
+        <h2 id="rewind-title">Experience, rewound</h2>
+        <p class="rewind__date" aria-hidden="true"></p>
+      </div>
+      <ol class="rewind__world">
+        <li id="shift" data-from="2026-08" data-to="now">
+          <h3>Recording reviewer</h3>
+          <p class="rewind__where">Shift, remote <span>Aug 2026 to now</span></p>
+          <ul>
+            <li>I <span data-m="auditor tester security">judge recordings of real work against written guidelines</span> and decide whether they pass.</li>
+            <li><span data-m="analyst auditor tester">95%+ accuracy</span>, kept up across a high-volume queue.</li>
+            <li>I <span data-m="security auditor tester">flag restricted content, inconsistencies and unclear cases</span>, and write down why.</li>
+          </ul>
+        </li>
+        <li id="annotation" data-from="2025-09" data-to="2026-07">
+          <h3>AI data annotation and evaluation</h3>
+          <p class="rewind__where">Soul AI, DataForce, Alignerr, RWS, TELUS Digital AI <span>Sep 2025 to Jul 2026, contract</span></p>
+          <ul>
+            <li><span data-m="security auditor">Five companies, each with its own rulebook</span>, learned while the rules were still changing.</li>
+            <li><span data-m="auditor analyst engineer">Dataset validation and quality checks</span> on text and images.</li>
+            <li><span data-m="security auditor">Large volumes under confidentiality</span>, with findings documented for the quality teams.</li>
+          </ul>
+        </li>
+        <li id="t-machine" data-from="2024-11" data-to="2025-08">
+          <h3>Associate software engineer, AI and ML</h3>
+          <p class="rewind__where">T-Machine Software Solutions, Chennai <span>Nov 2024 to Aug 2025</span></p>
+          <ul>
+            <li>Models for <span data-m="developer analyst">financial analytics</span>, <span data-m="security">risk assessment and fraud detection</span>.</li>
+            <li><span data-m="developer">Gaze tracking with computer vision, and Hugging Face models inside working apps.</span></li>
+            <li><span data-m="engineer auditor">Cleaned, annotated and validated the datasets</span> those models learned from.</li>
+          </ul>
+        </li>
+        <li id="soul-ai" data-from="2024-08" data-to="2024-10">
+          <h3>AI prompt engineer</h3>
+          <p class="rewind__where">Soul AI, freelance <span>Aug to Oct 2024</span></p>
+          <ul>
+            <li><span data-m="tester auditor">Scored model answers for accuracy, relevance, consistency and following instructions.</span></li>
+            <li><span data-m="tester security">Collected edge cases</span> and wrote them up so the answers could improve.</li>
+          </ul>
+        </li>
+        <li id="staragile" data-from="2023-11" data-to="2024-06">
+          <h3>Data science intern</h3>
+          <p class="rewind__where">StarAgile <span>Nov 2023 to Jun 2024</span></p>
+          <ul>
+            <li>Business data in <span data-m="analyst engineer">Python, R and SQL</span>, presented in <span data-m="analyst">Tableau and Power BI</span>.</li>
+            <li><span data-m="engineer">Apache Spark on large datasets</span>, and <span data-m="engineer analyst">SQL tuning that made processing 20% faster</span>.</li>
+            <li>Capstones in medical imaging, tweet sentiment and <span data-m="security">real-time face detection</span>.</li>
+          </ul>
+        </li>
+        <li id="degree" data-from="2020-09" data-to="2023-05">
+          <h3>B.Tech, electronics and communication</h3>
+          <p class="rewind__where">Chadalawada Ramanamma Engineering College, Tirupati <span>2020 to 2023</span></p>
+          <ul>
+            <li>GPA 8.14 out of 10.</li>
+            <li>Learned <span data-m="analyst engineer">Python, R and SQL</span> through coursework, and presented a paper on cloud computing.</li>
+          </ul>
+        </li>
+        <li id="takeoff" data-from="2019-04" data-to="2019-09">
+          <h3>Embedded developer intern</h3>
+          <p class="rewind__where">Takeoff Edu <span>Apr to Sep 2019</span></p>
+          <ul>
+            <li><span data-m="security">Circuit design, signal processing and embedded systems</span>, on real projects with a working team.</li>
+          </ul>
+        </li>
+        <li id="diploma" data-from="2017-04" data-to="2020-07" data-stop="2017-04">
+          <h3>Diploma, electronics and communication</h3>
+          <p class="rewind__where">Govt. Polytechnic College, Obulavaripalli <span>2017 to 2020</span></p>
+          <ul>
+            <li>Top 10% of students. <span data-m="security">Circuits, microcontrollers and signals</span>: where I started.</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============================================================ Credits -->
+  <section class="credits" id="credits" aria-labelledby="credits-title">
+    <h2 id="credits-title" class="depth">Credits</h2>
+    <dl class="credits__roll">
+      <div><dt>Written in</dt><dd><span data-m="analyst engineer developer security">Python</span>, <span data-m="analyst engineer">SQL</span>, <span data-m="analyst">R</span>, JavaScript</dd></div>
+      <div><dt>Apps and APIs</dt><dd><span data-m="developer">Django</span>, <span data-m="developer engineer">FastAPI</span>, <span data-m="developer">Flask</span>, Streamlit</dd></div>
+      <div><dt>Machine learning</dt><dd><span data-m="developer">TensorFlow, Keras</span>, <span data-m="analyst developer">scikit-learn</span>, <span data-m="developer tester">Hugging Face</span></dd></div>
+      <div><dt>Vision</dt><dd><span data-m="developer security">OpenCV, DeepFace</span></dd></div>
+      <div><dt>Language models</dt><dd><span data-m="developer">Gemini and OpenAI APIs</span>, <span data-m="tester developer">prompt writing and evaluation</span></dd></div>
+      <div><dt>Data</dt><dd><span data-m="analyst engineer">pandas, NumPy</span>, <span data-m="engineer">Spark, Beautiful Soup</span>, <span data-m="analyst">Excel, Tableau, Power BI</span></dd></div>
+      <div><dt>Review</dt><dd><span data-m="auditor tester">Labelbox, guideline-based QA</span>, <span data-m="auditor tester security">edge-case and error reports</span></dd></div>
+      <div><dt>Cloud and tools</dt><dd><span data-m="engineer developer security">Google Cloud, AWS, Docker</span>, Git, Colab</dd></div>
+      <div><dt>Certificates</dt><dd>
+        <a href="https://drive.google.com/file/d/1ouEglFYYLDSPH38ZJjFAPCGxcLO5Hk97/view?usp=sharing"><span data-m="analyst engineer">Certified Data Scientist</span></a>, StarAgile<br>
+        <a href="https://drive.google.com/file/d/1x7ei8_1_sNwkfZnuSg5eqQQcQ-yGqCH1/view?usp=sharing"><span data-m="analyst">Applied Data Science Lab</span></a>, WorldQuant University<br>
+        <a href="https://drive.google.com/file/d/14g0iEs0VCwZVTFeBJ4QGXRjneDq819My/view?usp=sharing"><span data-m="engineer security">Cloud Computing</span></a>, NPTEL</dd></div>
+      <div><dt>Articles</dt><dd>
+        <a href="https://www.linkedin.com/pulse/day-8-time-build-your-first-machine-learning-model-obili-narugari-gavnc/">Build your first machine learning model</a><br>
+        <a href="https://www.linkedin.com/pulse/day-13-mastering-advanced-nlp-techniques-named-ner-obili-narugari-zmzpc/">Named entity recognition in practice</a></dd></div>
+      <div><dt>Speaks</dt><dd>English (fluent), Telugu (native)</dd></div>
+      <div><dt>Available for</dt><dd>Remote, hybrid, or relocation</dd></div>
+    </dl>
+  </section>
+
+  <!-- ============================================================ Contact -->
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <canvas class="contact__eye" aria-hidden="true"></canvas>
+    <img class="still contact__still" src="assets/posters/eye.webp" alt="" width="1500" height="606" loading="lazy" decoding="async">
+    <div class="contact__text">
+      <h2 id="contact-title">Send me something to check, or something to build.</h2>
+      <p class="contact__mail"><a href="mailto:onsreddy2002@gmail.com">onsreddy2002@gmail.com</a></p>
+      <p class="contact__links">
+        <a class="go" href="https://www.linkedin.com/in/obili-narugari">LinkedIn</a>
+        <a class="go" href="https://github.com/Somanatz">GitHub</a>
+        <a class="go" href="https://www.kaggle.com/somanathreddz">Kaggle</a>
+        <a class="go" href="assets/Somanath-Reddy-Resume.pdf">Resume, PDF</a>
+      </p>
+      <p class="contact__clock" data-clock>Bengaluru, India (UTC+5:30)</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="end">
+  <p>&copy; 2026 Somanath Reddy Obili Narugari</p>
+  <p>Set in Anek Latin by Ek Type</p>
+  <p><a href="#top">Back to the start</a></p>
+</footer>
+
+</body>
+</html>

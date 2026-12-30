@@ -1,0 +1,9 @@
+{
+  "name": "somanatz.github.io",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python tools/serve.py",
+    "test": "node --test"
+  }
+}
