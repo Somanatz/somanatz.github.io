@@ -1,6 +1,6 @@
 // A close-up eye. Fibres are drawn once into a texture; each frame only lights and places them.
 
-import { FULL, openGL, program, compiled, sizer } from '../core/gl.js';
+import { FULL, openGL, program, compiled, sizer, card } from '../core/gl.js';
 
 const TW = 2048;
 const TH = 512;
@@ -66,9 +66,9 @@ const SHOW = `#version 300 es
 precision highp float;
 uniform sampler2D uIris;
 uniform vec2 uRes, uC, uGaze, uLidC, uDot;
-uniform vec3 uLid, uKey;
+uniform vec3 uLid, uKey, uSun;
 uniform vec4 uFrame;
-uniform float uPx, uRound, uR, uPupil, uHole, uTint, uLidInk, uTime, uBlur, uDim;
+uniform float uPx, uRound, uR, uPupil, uHole, uTint, uLidInk, uTime, uBlur, uDim, uFlare;
 out vec4 o;
 float box(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 float hash(vec2 p) { p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract(p.x * p.y); }
@@ -85,7 +85,7 @@ void main() {
   float alpha = inside * hole * mix(open, 1., uLidInk);
   if (alpha < .002) { o = vec4(0.); return; }
 
-  vec2 p = (px - uC) / uR;
+  vec2 p = (px - uC) / uR, raw = p;
   float turn = length(uGaze);
   vec2 dir = uGaze / max(turn, 1e-4);
   p += dir * dot(p, dir) * (1. / cos(min(turn, 1.)) - 1.);         // the disc narrows as it turns away
@@ -99,13 +99,14 @@ void main() {
   float da = exp2(lod) * 1.4 / ${TW}., dr = exp2(lod) * 1.4 / ${TH}.;
   float ha = textureLod(uIris, vec2(a + da, r), lod).a - textureLod(uIris, vec2(a - da, r), lod).a;
   float hr = textureLod(uIris, vec2(a, r + dr), lod).a - textureLod(uIris, vec2(a, r - dr), lod).a;
-  vec3 L = normalize(vec3(-.58, -.60, .56));
+  vec3 L = normalize(uSun);
+  vec2 away = -normalize(uSun.xy + 1e-4);
   vec3 n = normalize(vec3(-(tg * ha * 2.6 + rd * hr * 1.9) + rd * .16, 1.));
   float lit = max(dot(n, L), 0.);
   vec3 pig = t.rgb * t.rgb;
 
   vec3 col = pig * uKey * (.05 + 1.35 * pow(lit, 1.7));
-  float far = pow(max(dot(rd, vec2(.69, .72)), 0.), 1.6) * smoothstep(.12, .75, r);
+  float far = pow(max(dot(rd, away), 0.), 1.6) * smoothstep(.12, .75, r);
   col += pig * uKey * far * 1.25 * (.45 + lit);                    // light gathers on the far side of a cornea
   col += vec3(1., .72, .4) * pow(lit, 18.) * t.a * .10;
   col *= mix(.22, 1., smoothstep(-1.02, -.22, p.y));               // shade of the upper lid
@@ -133,6 +134,8 @@ void main() {
   float glass = 1. - smoothstep(.72, .98, d);
   col += page * (1. - smoothstep(-soft, soft, s)) * .92 * glass;
   col += vec3(.75, .86, 1.) * exp(-max(s, 0.) * 15.) * .035 * glass;
+  vec2 fl = raw - vec2(-.30, -.315) + uGaze * .46;                 // anamorphic streak off the reflection, always level
+  col += (vec3(.10, .24, 1.) * exp(-pow(fl.y * 34., 2.)) * exp(-abs(fl.x) * 1.5) * 1.1 + vec3(.5, .7, 1.) * exp(-pow(fl.y * 120., 2.)) * exp(-abs(fl.x) * 2.6) * .7) * uFlare;
   col += uKey * vec3(1., .82, .6) * smoothstep(.05, .0, abs(d - .89)) * pow(max(dot(rd, vec2(.55, .83)), 0.), 6.) * .045;
 
   vec2 fr = (px - uFrame.xy) / uFrame.zw - .5;
@@ -190,10 +193,13 @@ export async function createEye(canvas) {
 
   return {
     size,
+    // The eye that opens the page also closes it. Phones allow only eight 3D canvases on a page, so this one is
+    // carried to whichever end of the page is being looked at.
+    goTo(place, name) { if (canvas.parentElement !== place) { canvas.className = name; place.prepend(canvas); size.again(); } },
     // s: everything in css pixels, relative to the canvas
     draw(s, dt = 0) {
       const { w, h, W, H, dpr } = size.fit(dt);
-      if (gl.isContextLost()) return { w, h };
+      if (card.busy || gl.isContextLost()) return { w, h };
       gl.viewport(0, 0, W, H);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -205,7 +211,7 @@ export async function createEye(canvas) {
           uHole: s.hole ?? 0, uTint: s.tint ?? 0,
           uLid: s.lid ?? [1e5, 1e5, 1], uLidC: s.lidC ?? s.c, uLidInk: s.lidInk ?? 1,
           uDot: s.dot ?? [0, 0], uKey: s.key ?? KEY_LIGHT.afternoon,
-          uTime: s.time ?? 0, uBlur: s.blur ?? 0, uDim: s.dim ?? 1,
+          uTime: s.time ?? 0, uBlur: s.blur ?? 0, uDim: s.dim ?? 1, uSun: s.sun ?? [-0.58, -0.60, 0.56], uFlare: s.flare ?? 0,
         });
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }

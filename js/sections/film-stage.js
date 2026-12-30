@@ -4,6 +4,7 @@
 import { smooth, placeFor } from './films.js';
 import { motion } from '../core/motion.js';
 import { wake } from '../core/scroll.js';
+import { sound } from '../core/sound.js';
 
 const QUIZ = [
   { q: 'What was my first internship in?', a: ['Embedded systems', 'Data science', 'Web design', 'Banking'], say: 'Embedded systems, at Takeoff Edu in 2019.' },
@@ -33,6 +34,7 @@ export function start({ el }) {
       b.addEventListener('click', () => {
         if (o.right) score += 1; else b.classList.add('is-wrong');
         mood = o.right ? 'right' : 'wrong';
+        sound.play(mood);
         buttons.forEach((x, i) => { x.disabled = true; if (options[i].right) x.classList.add('is-right'); });
         const next = make('button', { type: 'button', className: 'link-button' }, at < QUIZ.length - 1 ? 'Next question' : 'See the score');
         next.addEventListener('click', () => { at += 1; turn(at < QUIZ.length ? ask : end); });
@@ -55,6 +57,7 @@ export function start({ el }) {
 
   // cards swap by turning over in depth
   function turn(then) {
+    sound.play('page');
     if (!motion.on) { then(); card.querySelector('button')?.focus({ preventScroll: true }); return; }
     card.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateZ(-260px) rotateX(70deg)', opacity: 0 }], { duration: 260, easing: 'ease-in' }).finished.then(() => {
       then();
@@ -67,7 +70,7 @@ export function start({ el }) {
   // reaching an answer with the keyboard opens the curtain
   let shown = 0;
   box.addEventListener('focusin', () => {
-    const y = shown < 1 ? placeFor(el, 0.6) : null;
+    const y = shown < 1 ? placeFor(el, 1) : null;
     if (y !== null) { scrollTo({ top: y, behavior: 'instant' }); wake(); }
   });
 
@@ -75,7 +78,7 @@ export function start({ el }) {
   return {
     state: () => ({ mood }),
     frame({ t, on }) {
-      const k = on ? smooth(0.20, 0.46, t) : 1;
+      const k = on ? smooth(0.74, 0.96, t) : 1;
       shown = k;
       box.style.opacity = k;
       box.style.pointerEvents = k < 0.6 ? 'none' : '';

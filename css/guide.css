@@ -1,0 +1,86 @@
+/* The presenter, his photo, the play button, and the film that plays when you press it */
+
+/* ---------- on the front page */
+.hero__photo { position: absolute; z-index: 4; right: clamp(16px, 2.4vw, 38px); bottom: calc(100% - 6px); width: clamp(96px, 10.4vw, 158px); margin: 0; padding: 6px 6px 18px; background: #fcfcfb; rotate: 2.4deg; box-shadow: 0 1px 2px rgb(0 0 0 / .35), 0 18px 34px -14px rgb(0 0 0 / .55); }
+.hero__photo img { display: block; width: 100%; height: auto; }
+.hero__note { bottom: auto; top: clamp(12px, 1.5vw, 22px); }
+.hero__frame .hero__sound { bottom: auto; top: clamp(4px, .9vw, 14px); }
+
+.hero__play {
+  position: absolute; z-index: 3; left: 35.5%; bottom: clamp(16px, 2.6vw, 40px); display: flex; align-items: center; gap: 14px; padding: 8px 18px 8px 8px; border: 0; background: none; color: #fff; cursor: pointer; text-align: left;
+  font-size: clamp(1.15rem, 1.5vw, 1.5rem); font-weight: 620; font-stretch: 112%; letter-spacing: -.015em; line-height: 1.05; text-shadow: 0 0 12px #000, 0 0 3px #000, 0 0 26px #000;
+}
+.hero__play small { display: block; margin-top: 5px; color: #fff; font-size: .9375rem; font-weight: 440; font-stretch: 100%; letter-spacing: 0; }
+.hero__play i { flex: none; position: relative; width: clamp(54px, 5vw, 74px); aspect-ratio: 1; border-radius: 50%; background: var(--blue); transition: scale .35s var(--ease); }
+.hero__play i::after { content: ''; position: absolute; left: 39%; top: 30%; width: 32%; height: 40%; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.hero__play i::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--blue-lit); opacity: 0; }
+[data-motion='on'] .hero__play i::before { animation: ring 3.2s 2s ease-out infinite; }
+@keyframes ring { 0% { scale: 1; opacity: .9; } 45%, 100% { scale: 1.55; opacity: 0; } }
+.hero__play:hover i { scale: 1.08; }
+.opening .hero__play, .opening .hero__photo { opacity: 0; }
+.is-settled :is(.hero__play, .hero__photo) { transition: opacity .7s .9s; }
+
+@media (max-width: 800px) {
+  .hero__photo { position: static; float: right; width: 92px; margin: 4px 0 8px 16px; padding: 4px 4px 12px; }
+  .hero__frame .hero__sound { display: none; }
+  .hero__play { left: 44%; right: 8px; bottom: 14px; gap: 10px; padding: 6px; font-size: 1.125rem; }
+}
+@media (max-height: 560px) { .hero__photo { width: 84px; bottom: calc(100% + 4px); } }
+@media (max-width: 1000px) { .bar__nav [data-tour-play] { display: none; } }
+
+/* ---------- the presenter stands in front of the page and never blocks it */
+.guide { position: fixed; left: 0; right: 0; top: 0; z-index: 92; height: 0; opacity: 0; pointer-events: none; }     /* in front of the paper grain, which would speckle him */
+:root:has(.menu[open]) .guide { visibility: hidden; }
+.guide canvas { position: absolute; left: 0; top: 0; display: none; }
+.guide.is-live canvas { display: block; }
+.guide__resume { position: fixed; right: var(--gutter); bottom: 20px; display: flex; gap: 8px; pointer-events: auto; }
+.guide__resume[hidden] { display: none; }
+.guide__resume button { padding: 11px 18px; border: 0; border-radius: var(--round); background: #0b0b0d; color: #fff; cursor: pointer; font-weight: 560; }
+.guide__resume button:first-child { background: var(--blue); }
+
+/* ---------- the film: black bars close in, his words run along the bottom */
+:root { --shut: 0; }
+.cinema { color: #fff; }
+.cinema[hidden] { display: none; }
+.cinema__top, .cinema__bottom { position: fixed; left: 0; right: 0; z-index: 65; background: #000; }
+.cinema__top { top: 0; height: 58px; padding: 0 var(--gutter); display: flex; align-items: center; gap: clamp(14px, 2.4vw, 34px); translate: 0 calc((1 - var(--shut)) * -101%); }
+.cinema__bottom { bottom: 0; height: max(92px, 13.5vh); translate: 0 calc((1 - var(--shut)) * 101%); }
+.cinema__chapter { min-width: 9.5em; font-weight: 600; font-stretch: 112%; letter-spacing: -.01em; }
+.cinema__line { flex: 1; height: 2px; background: #3a3a41; }
+.cinema__line i { display: block; height: 100%; background: var(--blue-lit); transform: scaleX(0); transform-origin: 0 50%; }
+.cinema__top button { border: 0; background: none; color: #fff; padding: 12px 0; cursor: pointer; font-weight: 520; }
+.cinema__top button:hover { text-decoration: underline 1px; text-underline-offset: .28em; }
+.cinema__words { position: fixed; z-index: 93; left: 50%; bottom: calc(max(92px, 13.5vh) / 2); translate: -50% 50%; width: min(92vw, 46rem); margin: 0; pointer-events: none; text-align: center; text-wrap: balance; font-size: clamp(1.15rem, 1.75vw, 1.6rem); line-height: 1.22; font-weight: 500; opacity: calc(var(--shut) * 1.6 - .6); text-shadow: 0 0 6px #000, 0 0 2px #000; }
+.cinema :focus-visible, .guide__resume :focus-visible { outline-color: var(--blue-lit); }
+
+.is-touring .bar, .is-touring .menu { transform: translateY(-120%) !important; }
+.is-touring :is(.film__sub, .roles__case, .roles__lead, .opening-skip) { opacity: 0 !important; }
+.is-touring .pen-guide, .is-touring.pen-rests :is(.pen-dot, .pen-tail) { opacity: 0 !important; }     /* like a video player, the cursor hides once it rests */
+.is-touring .is-flying .rewind__date, .is-flying.is-touring .rewind__date { right: auto; left: var(--gutter); bottom: calc(max(92px, 13.5vh) + 18px); font-size: clamp(2.2rem, 6.4vw, 6.4rem); }
+.is-touring .film__clock { bottom: calc(max(92px, 13.5vh) + 16px) !important; translate: none !important; }
+.is-touring .hero__play, .is-touring .hero__note, .is-touring .hero__sound { visibility: hidden; }
+
+/* roles light up as he names them */
+.is-touring .roles__list button { opacity: .30; transition: opacity .3s; }
+.is-touring .roles__list button.is-named { opacity: 1; }
+.is-touring .roles__list button.is-named span { background-size: 100% .07em; }
+
+@media (max-width: 800px) {
+  .cinema__top { height: 50px; }
+  .cinema__bottom { height: max(118px, 17vh); }
+  .cinema__words { bottom: calc(max(118px, 17vh) / 2); width: 92vw; font-size: 1.125rem; }
+  .cinema__chapter { min-width: 0; font-size: .9375rem; }
+  .is-touring .film__clock { top: 62px !important; bottom: auto !important; }
+  .is-flying.is-touring .rewind__date { bottom: auto; top: 64px; font-size: 2.2rem; }
+  .guide__resume { bottom: 14px; }
+}
+@media print { .guide, .cinema { display: none !important; } }
+.is-loading-tour .hero__play i::after { animation: wait-for-it 1s ease-in-out infinite alternate; }
+@keyframes wait-for-it { to { opacity: .25; } }
+
+/* phones: he is smaller, and stands clear of the words he is showing */
+@media (max-width: 800px) {
+  .hero__play { flex-direction: row; }
+  .hero__note { max-width: 19ch; }
+}
+section[tabindex='-1']:focus-visible, main[tabindex='-1']:focus-visible { outline: none; }

@@ -1,6 +1,7 @@
 // "What are you hiring for?" Choosing a role lists the proof and underlines it across the page.
 
 import { ROLES, searchForRole } from '../lib/roles.js';
+import { sound } from '../core/sound.js';
 
 const DEFAULT = 'The same habits carry across all six: read carefully, question the data, write down what you find.';
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -32,7 +33,7 @@ export function startRoles({ role: initial, onChoose }) {
 
   // a mark is drawn when its phrase is on screen, so the visitor sees the pen move
   const marker = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-marked'); marker.unobserve(e.target); }
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-marked'); marker.unobserve(e.target); sound.pen({ gain: 0.75 }); }
   }, { rootMargin: '0px 0px -12% 0px' });
 
   let shown;
@@ -74,9 +75,12 @@ export function startRoles({ role: initial, onChoose }) {
     }
     if (!quiet) {
       history.replaceState(null, '', location.pathname + searchForRole(location.search, r) + location.hash);
+      if (r) sound.pen({ cut: 0.6 });
       onChoose?.(r);
     }
   }
 
   choose(initial, { quiet: true });
+  // the tour points at roles one by one without choosing any
+  return { preview(i) { buttons.forEach((b, k) => b.classList.toggle('is-named', k === i)); if (!chosen) show(i >= 0 ? ROLES[i] : null); } };
 }

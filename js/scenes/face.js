@@ -1,7 +1,8 @@
 // FaceLock: a head drawn only in light, the way a banknote engraves a portrait.
 // The head is a formula, not a scan of anyone.
 
-import { openGL, program, compiled, attr, sizer, perspective, lookAt, mul, project, filmFinish } from '../core/gl.js';
+import { openGL, program, compiled, attr, sizer, perspective, lookAt, mul, lens, handheld, project, filmFinish } from '../core/gl.js';
+import { titleProgram, createTitle } from '../core/title.js';
 import { lerp, smooth, clamp, idle } from '../core/scroll.js';
 
 // ---------------------------------------------------------------- the head, as distance from its axis
@@ -56,7 +57,7 @@ in vec3 aPos, aNor; uniform mat4 uVP, uM; out vec3 vP, vN, vW;
 void main() { vec4 w = uM * vec4(aPos, 1.); vW = w.xyz; vP = aPos; vN = mat3(uM) * aNor; gl_Position = uVP * w; }`;
 const FS = `#version 300 es
 precision highp float;
-in vec3 vP, vN, vW; uniform vec3 uEye; uniform float uScan, uMatch, uLines, uTime; out vec4 o;
+in vec3 vP, vN, vW; uniform vec3 uEye; uniform float uScan, uMatch, uLines, uTime, uSeen; out vec4 o;
 void main() {
   vec3 n = normalize(vN), to = normalize(uEye - vW);
   if (dot(n, to) < 0.) n = -n;
@@ -84,16 +85,68 @@ void main() {
   c += blue * 2.6 * exp(-pow(wave / .055, 2.)) * step(.001, uMatch) * step(uMatch, .999) * (.25 + lum);
   c += blue * beam * 2.1 * step(uScan, 1.1) * (.35 + .65 * lum + .3 * rim);
   c += vec3(.030, .036, .05) * (1. - seen) * (cut * .55 + rim * .5);
-  o = vec4(c, 1.);
+  o = vec4(c * uSeen, 1.);
+}`;
+
+// Banknote lacework: every line is one swing of a cosine around a ring, drawn at many phases
+const ROSE_VS = `#version 300 es
+in vec2 aPos; uniform mat4 uVP; uniform vec3 uAt; uniform float uSize; out vec2 vP;
+void main() { vP = aPos * 2. * uSize; gl_Position = uVP * vec4(uAt + vec3(vP, 0.), 1.); }`;
+const ROSE_FS = `#version 300 es
+precision highp float;
+in vec2 vP; uniform float uTime, uShow, uDoor, uSpin; out vec4 o;
+const float TAU = 6.2831853;
+float strand(float x, float xb) { float w = min(fwidth(x), fwidth(xb)); return (1. - smoothstep(.07 + w * .3, .07 + w * 1.7, abs(fract(x) - .5))) * smoothstep(1.1, .35, w); }
+float ring(float r, float th, float tb, float r0, float r1, float n, float k, float spin) {
+  float s = (2. * (r - r0) / (r1 - r0) - 1.) / .965;
+  if (abs(s) > 1.) return 0.;
+  float a = acos(s), c = k / TAU;
+  return strand((a - n * th + spin) * c, (a - n * tb + spin) * c) + strand((-a - n * th + spin) * c, (-a - n * tb + spin) * c);
+}
+void main() {
+  float r = length(vP), th = atan(vP.y, vP.x), tb = atan(-vP.y, -vP.x) + TAU * .5;
+  float open = uDoor * uDoor * (3. - 2. * uDoor);
+  float q = r / (1. + open * .62);                                 // the rings slide outwards like a vault's bolts
+  float a = ring(q, th, tb, .92, 1.27, 12., 15., uSpin * 1.0);
+  float b = ring(q, th, tb, 1.31, 1.72, 20., 11., -uSpin * .7);
+  float c = ring(q, th, tb, 1.76, 2.42, 9., 34., uSpin * .45);
+  float sweep = smoothstep(0., .22, uShow * 1.24 - abs(atan(vP.x, vP.y)) / 3.1415927);   // drawn from the top, down both sides
+  float ink = (a + b * .85 + c * .7) * sweep;
+  float rim = 0.;
+  for (int i = 0; i < 4; i++) { float R = i == 0 ? .90 : i == 1 ? 1.29 : i == 2 ? 1.74 : 2.45; rim += 1. - smoothstep(0., fwidth(q) * 1.6, abs(q - R) - .004); }
+  vec3 silver = vec3(.30, .33, .40), blue = vec3(.012, .10, 1.);
+  vec3 col = mix(silver, blue * 1.9, uDoor) * (ink * .95 + rim * sweep * .8) * (.72 + .55 * uDoor);
+  col += blue * exp(-r * r * .55) * (.024 * uShow + .50 * open);   // light behind the door
+  col += vec3(.5, .7, 1.) * exp(-r * r * 1.6) * open * .42;
+  o = vec4(col * smoothstep(3.1, 2.0, r), 0.);
+}`;
+const SHEET_VS = `#version 300 es
+in vec2 aPos; uniform mat4 uVP; uniform float uY; out vec2 vP; void main() { vP = aPos * 7.; gl_Position = uVP * vec4(vP.x, uY, vP.y, 1.); }`;
+const SHEET_FS = `#version 300 es
+precision highp float;
+in vec2 vP; uniform float uTime, uGain; out vec4 o;
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+void main() {
+  vec2 from = vP - vec2(-3.0, 1.9);                                // the scanner stands to the left, fanning light across
+  float d = length(from), a = atan(from.y, from.x);
+  float fan = smoothstep(.62, .40, abs(a + .52));
+  float smoke = n2(vP * 1.7 + uTime * vec2(.16, .10)) * .6 + n2(vP * 4.6 - uTime * vec2(.22, .05)) * .4;
+  float rays = .75 + .25 * sin(a * 150.);
+  o = vec4(vec3(.02, .13, 1.) * fan * exp(-d * .34) * (.22 + 1.15 * smoke * smoke * 1.6) * rays * uGain, 0.);
 }`;
 
 export async function create(canvas) {
   const gl = openGL(canvas);
   if (!gl) return null;
-  const size = sizer(canvas, 2);
+  const size = sizer(canvas, 1.75);
   const film = filmFinish(gl);
   const prog = program(gl, VS, FS);
-  await compiled(gl, [...film.programs, prog]);
+  const rose = program(gl, ROSE_VS, ROSE_FS);
+  const sheet = program(gl, SHEET_VS, SHEET_FS);
+  const ink = titleProgram(gl);
+  await compiled(gl, [...film.programs, prog, rose, sheet, ink]);
+  const name = await createTitle(gl, ink, 'FaceLock');
 
   // ---- mesh: more columns around the face than behind it
   const cols = 300;
@@ -134,6 +187,10 @@ export async function create(canvas) {
   attr(gl, prog, 'aNor', nor, 3);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+  const quad = new Float32Array([-0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5]);
+  const flatVAO = (p) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); attr(gl, p, 'aPos', quad, 2); return v; };
+  const roseVAO = flatVAO(rose);
+  const sheetVAO = flatVAO(sheet);
   gl.bindVertexArray(null);
   const plain = gl.createVertexArray();
 
@@ -143,44 +200,85 @@ export async function create(canvas) {
 
   let turn = [0, 0];
   let match = 0;
+  let spin = 0;
   return {
-    frame({ t, pointer, dt, now, fade = 1 }) {
-      const { w, h, W, H, dpr } = size.fit(dt);
+    frame({ t, view, pointer, dt, now, fade = 1, bare = false }) {
+      const { w, h, W, H } = size.fit(dt);
       if (gl.isContextLost() || w < 4) return null;
-      turn = turn.map((v, i) => v + (pointer[i] - v) * (1 - Math.exp(-dt * 5)));
+      const v = view ?? { x: 0, y: 0, w, h };
+      const aspect = v.w / v.h;
+      const clock = now % 900;
+      turn = turn.map((m, i) => m + (pointer[i] - m) * (1 - Math.exp(-dt * 5)));
+      const shake = dt ? handheld(clock) : [0, 0, 0];
 
-      const face = smooth(0.30, 0.60, t);                               // comes round to face the camera
-      const yaw = lerp(-1.12, 0, face) + turn[0] * lerp(0.25, 0.95, face) + Math.sin(now * 0.5) * 0.02;
-      const pitch = lerp(0.10, 0, face) + turn[1] * 0.24;
-      const scan = lerp(-2.0, 1.25, smooth(0.0, 0.40, t));
+      const face = smooth(0.46, 0.68, t);                              // comes round to face the camera
+      const yaw = lerp(-1.18, 0, face) + turn[0] * lerp(0.22, 0.95, face) + Math.sin(clock * 0.5) * 0.02;
+      const pitch = lerp(0.12, 0, face) + turn[1] * 0.24;
+      const scan = lerp(-2.0, 1.32, smooth(0.20, 0.54, t));
       const aligned = Math.abs(yaw) < 0.42;
-      const goal = t > 0.74 && aligned ? 1 : 0;
-      match += (goal - match) * (dt ? 1 - Math.exp(-dt * (goal ? 2.0 : 5)) : 1);
+      const goal = t > 0.80 && aligned ? 1 : 0;
+      match += (goal - match) * (dt ? 1 - Math.exp(-dt * (goal ? 1.9 : 5)) : 1);
       if (Math.abs(goal - match) < 0.002) match = goal;
+      spin += dt * (0.10 + 5.5 * match * (1 - match) * 4);             // the lock whirls as it lets go
 
       const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
       const M = new Float32Array([cy, sy * sp, -sy * cp, 0, 0, cp, sp, 0, sy, -cy * sp, cy * cp, 0, 0, 0, 0, 1]);
-      const aspect = W / H;
-      const far = lerp(5.1, 4.7, smooth(0.2, 0.7, t)) * Math.max(1, 0.86 / aspect);
-      const eye = [0, 0.02, far];
-      const VP = mul(perspective(0.60, aspect, 0.1, 30), lookAt(eye, [0, -0.17, 0]));
 
-      film.begin(W, H, [0.004, 0.0045, 0.006]);
+      // through the name, then a slow orbit while the light climbs, then in close for the match
+      const rest = 4.75 * Math.max(1, 0.86 / aspect);
+      const SIGN = rest + 1.85;                                     // the name always hangs between the start and the face
+      const FAR = SIGN + 4.9;
+      const s = clamp(t / 0.34);
+      const dist = lerp(FAR, rest + 0.35, 1 - (1 - s * s * (3 - 2 * s)) ** 1.6) - 0.42 * smooth(0.80, 1, t);
+      const past = (FAR - dist) / (FAR - SIGN);
+      const letter = Math.min(1.35, (0.80 * 2 * 0.3093 * aspect * (FAR - SIGN)) / name.width);
+      const orbit = lerp(0.42, 0, smooth(0.30, 0.72, t));
+      const lift = lerp(0.55, 0.02, smooth(0.42, 0.74, t));
+      const slide = lerp(-name.gap * letter, 0, smooth(0.05, 0.9, past));
+      const eye = [Math.sin(orbit * smooth(1, 1.4, past)) * dist + slide + shake[0] * 0.018, lift * smooth(1, 1.4, past) + shake[1] * 0.014, Math.cos(orbit * smooth(1, 1.4, past)) * dist];
+      const look = [slide * (1 - smooth(0.9, 1.3, past)), lerp(0, -0.17, smooth(0.9, 1.4, past)), 0];
+      const VP = mul(lens(perspective(0.60, aspect, 0.1, 40), v, w, h), lookAt(eye, look, shake[2] * 0.004));
+      const seen = lerp(0.62, 1, smooth(0.8, 1.2, past));
+
+      film.begin(W, H, [0.0028, 0.0034, 0.0062]);
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
+      gl.disable(gl.DEPTH_TEST);
+      gl.bindVertexArray(roseVAO);
+      rose.use({ uVP: VP, uAt: [0, -0.12, -1.15], uSize: 3.2, uTime: clock, uShow: bare ? 1 : smooth(0.20, 0.58, t), uDoor: match, uSpin: spin });
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.disable(gl.BLEND);
+
       gl.enable(gl.DEPTH_TEST);
-      gl.bindVertexArray(vao);
-      const spacing = Math.min(7.4, Math.max(5, h / 96));                        // css px between lines, so phones stay legible
-      const perUnit = h / (2 * Math.tan(0.30) * far);
-      prog.use({ uVP: VP, uM: M, uEye: eye, uScan: scan, uMatch: match, uLines: perUnit / spacing, uTime: now });
-      gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_INT, 0);
+      if (seen > 0 || bare) {
+        gl.bindVertexArray(vao);
+        const spacing = Math.min(7.4, Math.max(5, v.h / 96));          // css px between lines, so phones stay legible
+        const perUnit = v.h / (2 * Math.tan(0.30) * dist);
+        prog.use({ uVP: VP, uM: M, uEye: eye, uScan: scan, uMatch: match, uLines: perUnit / spacing, uTime: clock, uSeen: bare ? 1 : seen });
+        gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_INT, 0);
+      }
+      // the sheet of light, cut by the head
+      const sheetOn = smooth(-1.98, -1.75, scan) * (1 - smooth(1.12, 1.31, scan));
+      if (sheetOn > 0.01) {
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
+        gl.depthMask(false);
+        gl.bindVertexArray(sheetVAO);
+        sheet.use({ uVP: VP, uY: scan, uTime: clock, uGain: 0.62 * sheetOn });
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+      }
+      name.draw({ VP, eye, at: [-name.gap * letter, -letter * 0.10, SIGN], size: letter, show: bare || past > 1.5 ? 0 : 1, ink: [0.80, 0.83, 0.90], side: [0.05, 0.06, 0.09], lines: 21, thick: 0.20, slices: 7 });
       gl.bindVertexArray(plain);
-      film.end({ bloom: 0.75, cut: 0.7, expose: 1.1, vignette: 0.55, time: now, fade });
+      film.end({ view: v, w, h, bloom: 0.95, cut: 0.68, flare: 0.30 + 0.55 * sheetOn + 0.4 * match * (1 - match) * 4, expose: 1.1, vignette: 0.6, time: now, fade, weave: dt ? 1 : 0, lift: [0.002, 0.005, 0.018] });
 
-      const spin = ([x, y, z]) => [cy * x + sy * z, sy * sp * x + cp * y - cy * sp * z, -sy * cp * x + sp * y + cy * cp * z];
-      const flat = (p) => project(VP, spin(p), w, h);
+      const turnTo = ([x, y, z]) => [cy * x + sy * z, sy * sp * x + cp * y - cy * sp * z, -sy * cp * x + sp * y + cy * cp * z];
+      const flat = (p) => project(VP, turnTo(p), w, h);
       const xs = hull.map(flat);
       return {
-        aligned, match, w, h, dpr,
-        points: marks.map((m) => ({ ...flat(m), front: spin(m)[2] > 0.12 })),
+        aligned, match, w, h, scan, sheet: sheetOn, past,
+        points: marks.map((m) => ({ ...flat(m), front: turnTo(m)[2] > 0.12 })),
         box: { x: Math.min(...xs.map((p) => p.x)), y: Math.min(...xs.map((p) => p.y)), r: Math.max(...xs.map((p) => p.x)), b: Math.max(...xs.map((p) => p.y)) },
       };
     },

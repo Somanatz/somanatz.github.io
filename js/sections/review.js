@@ -1,6 +1,7 @@
 // Be the reviewer: find what is wrong with a model's answer, then compare notes.
 
 import { circleText } from '../core/ink.js';
+import { sound } from '../core/sound.js';
 
 // Each piece is [text] or [text, { miss | ok, say }]
 const ANSWER = [
@@ -58,8 +59,8 @@ export function startReview() {
 
   function flag(b, key, quiet = false) {
     b.setAttribute('aria-pressed', 'true');
-    if (key.ok) { b.classList.add('is-ok'); say.textContent = key.say; return; }
-    if (!found.has(b)) { found.add(b); circleText(svg, b); }
+    if (key.ok) { b.classList.add('is-ok'); say.textContent = key.say; sound.play('tap'); return; }
+    if (!found.has(b)) { found.add(b); circleText(svg, b); sound.pen({ cut: 0.55 }); }
     if (quiet) return;
     const left = total - found.size;
     say.replaceChildren(make('b', {}, `${key.miss}. `), key.say, left ? ` ${left === 1 ? 'One' : 'Two'} to go.` : '');
@@ -69,6 +70,7 @@ export function startReview() {
   function verdict() {
     if (task.querySelector('.review__verdict')) return;
     reveal.remove();
+    sound.play('stamp', { wait: 0.65 });
     const dl = make('dl', { className: 'review__verdict' }, ...VERDICT.flatMap(([name, mark, why]) => [
       make('dt', {}, name), make('dd', { className: mark === 'Fail' ? 'is-fail' : '' }, mark), make('dd', {}, why)]));
     status.after(make('p', { className: 'review__write' }, 'How I would write it up:'), dl);

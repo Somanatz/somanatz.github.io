@@ -3,6 +3,7 @@
 import { KEY_LIGHT } from '../scenes/eye.js';
 import { track, wake, lerp, smooth, clamp } from '../core/scroll.js';
 import { motion } from '../core/motion.js';
+import { sound } from '../core/sound.js';
 
 const root = document.documentElement;
 const roomy = matchMedia('(min-height: 561px)'); // matches the pinned hero in sections.css
@@ -12,8 +13,8 @@ const seg = (t, a, b) => clamp((t - a) / (b - a));
 const mix4 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 
 // seconds. A reload gets the short cut.
-const FIRST = { hold: 0.3, line: 0.85, open: 2.05, title: 1.25, subs: [2.1, 3.4], settle: 4.95, done: 6.1 };
-const AGAIN = { hold: 0.12, line: 0.45, open: 1.3, title: 0.7, subs: [1.15], settle: 2.7, done: 3.7 };
+const FIRST = { hold: 0.3, line: 0.9, open: 2.5, title: 1.6, subs: [2.5, 3.8], settle: 5.4, done: 6.8 };
+const AGAIN = { hold: 0.12, line: 0.45, open: 1.4, title: 0.8, subs: [1.25], settle: 2.8, done: 3.9 };
 
 // Where the eye looks, and when it blinks. Shared with the contact section.
 export function createGaze() {
@@ -53,6 +54,7 @@ export function startHero({ eye, greeting, play, returning }) {
   const slot = hero.querySelector('.hero__frame');
   const text = hero.querySelector('.hero__text');
   const note = hero.querySelector('.hero__note');
+  const extras = [note, ...hero.querySelectorAll('.hero__sound, .hero__play')];     // what lies on the picture
   const roles = document.querySelector('.roles');
   const rolesInner = roles.querySelector('.roles__inner');
   const canvas = hero.querySelector('.hero__eye');
@@ -69,11 +71,13 @@ export function startHero({ eye, greeting, play, returning }) {
   const gaze = createGaze();
   const title = opening(greeting);
   const cut = returning ? AGAIN : FIRST;
+  const speak = sound.opening(cut);
   const key = KEY_LIGHT[greeting.part];
   let t = play ? 0 : Infinity;
   const hold = +(new URLSearchParams(location.search).get('freeze') ?? NaN); // testing: ?freeze=1.6 stops the opening there
   let slotRect = null;
   let lastTag = 0;
+  const lampAt = [-0.72, -0.66];
 
   const measure = () => {
     const a = stage.getBoundingClientRect();
@@ -85,17 +89,23 @@ export function startHero({ eye, greeting, play, returning }) {
 
   if (play && motion.on) {
     root.classList.add('is-playing');
+    const ways = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
     const skip = (e) => {
-      if (t < cut.settle) { t = cut.settle; title.leave(); }
-      if (e?.type === 'keydown' && [' ', 'PageDown', 'ArrowDown'].includes(e.key)) e.preventDefault();
+      if (e.target.closest?.('[data-sound-toggle]')) return;          // asking for sound is not asking to skip
+      for (const type of ways) removeEventListener(type, skip);
+      if (t >= cut.settle) return;
+      t = cut.settle;
+      title.leave();
+      if (e.type === 'keydown' && [' ', 'PageDown', 'ArrowDown'].includes(e.key)) e.preventDefault();
     };
-    for (const type of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(type, skip, { once: true, passive: type !== 'keydown' });
+    for (const type of ways) addEventListener(type, skip, { passive: type !== 'keydown' });
   } else if (play) {
     quietHello(greeting);      // reduced motion: the greeting still appears, nothing flies
     t = Infinity;
   } else reveal();
 
   track(hero, ({ p, raw, dt, real, now }) => {
+    eye.goTo(stage, 'hero__eye');
     const W = canvas.clientWidth;
     const H = canvas.clientHeight;      // stays put when a phone's address bar slides away
     const live = motion.on;
@@ -104,6 +114,8 @@ export function startHero({ eye, greeting, play, returning }) {
     if (t < cut.done) {
       t = t + real > hold ? hold : t + real;
       title.at(t, cut);
+      speak(t);
+      if (t >= lerp(cut.line, cut.open, 0.4)) root.classList.add('is-awake');      // the lids have cleared the corners
       if (t >= cut.settle) settle();
       if (t >= cut.done) { t = Infinity; reveal(); }
     }
@@ -131,6 +143,7 @@ export function startHero({ eye, greeting, play, returning }) {
     // ---- the dive
     const dive = live && roomy.matches;
     const go = dive ? p : 0;
+    sound.scene('eye', go > 0 ? Math.max(0.001, smooth(0, 0.08, go) * (1 - smooth(0.88, 0.99, go))) : 0, go);
     if (go > 0) {
       const a = smooth(0, 0.26, go);
       s.frame = mix4(s.frame, [0, 0, W, H], a);
@@ -148,7 +161,16 @@ export function startHero({ eye, greeting, play, returning }) {
     s.gaze = [g[0] * calm, g[1] * calm];
     s.c = [s.c[0] + s.gaze[0] * s.r * 0.5, s.c[1] + s.gaze[1] * s.r * 0.5];
     s.dot = gaze.dot();
-    s.blur = lerp(0, 1.2, smooth(0.1, 0.5, go));
+    // focus pull as the eye opens, then the light follows the visitor's cursor and picks out the fibres
+    const early = t === Infinity ? 1 : smooth(cut.line, cut.open + 0.7, t);
+    s.blur = lerp(4.2, 0, early) + lerp(0, 1.2, smooth(0.1, 0.5, go));
+    const lampTo = live && now - gaze.pointer.at < 6 ? [clamp((gaze.pointer.x - s.c[0]) / s.r / 2 + 0.5) * 2 - 1, clamp((gaze.pointer.y - s.c[1]) / s.r / 2 + 0.5) * 2 - 1] : [-0.72 + 0.3 * Math.sin(now * 0.23), -0.66 + 0.2 * Math.sin(now * 0.31 + 1)];
+    for (const i of [0, 1]) lampAt[i] += (lampTo[i] - lampAt[i]) * (1 - Math.exp(-dt * 2.6));
+    const sweep = (1 - early) * 3.4;                                 // during the opening it travels right round the iris
+    const angle = Math.atan2(lampAt[1], lampAt[0]) - sweep;
+    const lean = Math.min(1.05, 0.45 + Math.hypot(...lampAt) * 0.55);
+    s.sun = live ? [Math.cos(angle) * lean, Math.sin(angle) * lean, 0.58] : undefined;
+    s.flare = live ? (0.10 + 0.95 * Math.exp(-(((early - 0.62) / 0.24) ** 2)) * (t === Infinity ? 0 : 1)) * (1 - smooth(0.02, 0.3, go)) : 0;
 
     // ---- lids
     if (t < cut.settle) {
@@ -187,17 +209,25 @@ export function startHero({ eye, greeting, play, returning }) {
       const away = smooth(0.0, 0.2, go);
       text.style.opacity = away ? 1 - away : '';
       text.style.transform = away ? `translate3d(0, ${away * -46}px, 0)` : '';
-      note.style.opacity = away ? 1 - away : '';
+      for (const el of extras) { el.style.opacity = away ? 1 - away : ''; el.style.pointerEvents = away > 0.6 ? 'none' : ''; }
       const top = roles.getBoundingClientRect().top;
       const held = top > 0 && top < H;
       rolesInner.style.transform = held ? `translate3d(0, ${-top}px, 0) scale(${lerp(0.62, 1, smooth(0.34, 1, raw.p))})` : '';
     } else if (!dive) {
-      for (const el of [text, note]) { el.style.opacity = ''; el.style.transform = ''; }
+      for (const el of [text, ...extras]) { el.style.opacity = ''; el.style.transform = ''; }
       rolesInner.style.transform = '';
     }
-  }, { ease: 7.5 });
+  }, { ease: 7.5, onHide: () => sound.scene('eye', 0) });
 
   motion.onChange(() => wake());
+
+  // reaching a link here with the keyboard, half way into the eye, comes back out to it
+  stage.addEventListener('focusin', (e) => {
+    if (!motion.on || scrollY < innerHeight * 0.06 || !e.target.matches(':focus-visible')) return;
+    sound.hush();
+    scrollTo({ top: 0, behavior: 'instant' });
+    wake();
+  });
 
   function settle() {
     root.classList.add('is-settled');

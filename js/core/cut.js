@@ -2,6 +2,7 @@
 
 import { motion } from './motion.js';
 import { wake } from './scroll.js';
+import { sound } from './sound.js';
 
 const special = [];           // sections that know better where one of their children sits
 export const whereIs = (fn) => special.push(fn);
@@ -18,6 +19,7 @@ function eyelids() {
 
 export async function blinkThen(change) {
   if (!motion.on) { change(); return; }
+  sound.play('blink');
   const [up, low] = eyelids();
   const shut = { duration: 170, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' };
   const open = { duration: 420, delay: 70, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' };
@@ -42,6 +44,7 @@ export function goTo(hash, { instant = false } = {}) {
   const el = hash === '#top' ? document.documentElement : document.getElementById(hash.slice(1));
   if (!el) return false;
   const land = () => {
+    sound.hush();
     scrollTo({ top: hash === '#top' ? 0 : positionOf(el), behavior: 'instant' });
     if (el !== document.documentElement) { el.tabIndex = -1; el.focus({ preventScroll: true }); }
     wake();

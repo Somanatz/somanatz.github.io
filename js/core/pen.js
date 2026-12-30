@@ -21,6 +21,7 @@ export function startPen() {
   let trail = [];
   let drawing = false;
   let frame = null;
+  let rest = 0;
   let x = 0;
   let y = 0;
 
@@ -32,7 +33,8 @@ export function startPen() {
     x = e.clientX; y = e.clientY;
     if (!root.classList.contains('pen')) root.classList.add('pen');
     dot.classList.add('is-on');
-    dot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    dot.style.translate = `${x}px ${y}px`;     // not transform: the dot grows over buttons, and scale would move it too
+    root.classList.remove('pen-rests'); clearTimeout(rest); rest = setTimeout(() => root.classList.add('pen-rests'), 1800);
     guides();
     paint();                                  // same moment as the dot, so the two never part
     if (!drawing) { drawing = true; requestAnimationFrame(draw); }
@@ -50,7 +52,7 @@ export function startPen() {
   }
 
   function guides() {
-    const r = frame?.getBoundingClientRect();
+    const r = frame?.guideRect?.() ?? frame?.getBoundingClientRect();
     const on = !!r && x > r.left && x < r.right && y > r.top && y < r.bottom;
     gx.classList.toggle('is-on', on);
     gy.classList.toggle('is-on', on);

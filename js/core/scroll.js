@@ -76,11 +76,11 @@ addEventListener('scroll', wake, { passive: true });
 addEventListener('resize', wake);
 
 // Small arrivals for headings and sheets: writes --in from 0 to 1 as they come up the screen
-export function arrivals(selector) {
+export function arrivals(selector, onMove) {
   for (const el of document.querySelectorAll(selector)) {
     let was = -1;
     track(el, ({ raw }) => {
-      if (raw.p !== was) { was = raw.p; el.style.setProperty('--in', raw.p.toFixed(4)); }
+      if (raw.p !== was) { was = raw.p; el.style.setProperty('--in', raw.p.toFixed(4)); onMove?.(el, raw.p); }
     }, {
       measure(rect, vh, node) {
         // measure the untransformed box, otherwise the effect would feed back into itself

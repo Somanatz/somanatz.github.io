@@ -1,26 +1,20 @@
 // The last frame: the eye closes to the blue line it opened from, and opens again if you go to write.
 
-import { createEye, KEY_LIGHT } from '../scenes/eye.js';
+import { KEY_LIGHT } from '../scenes/eye.js';
 import { track, wake, lerp, smooth } from '../core/scroll.js';
 import { motion } from '../core/motion.js';
+import { sound } from '../core/sound.js';
 import { overlapHours, clockIn } from '../lib/clock.js';
 import { createGaze } from './hero.js';
 
-export function startContact({ gl, greeting, after }) {
+export function startContact({ eye, greeting }) {
   clock(document.querySelector('[data-clock]'));
   const section = document.querySelector('.contact');
-  if (!gl) return;
-  const canvas = section.querySelector('canvas');
+  track(document.querySelector('.credits'), ({ enter, exit }) => {
+    sound.scene('credits', motion.on ? smooth(0.2, 0.7, enter) * (1 - smooth(0.25, 0.8, exit)) : 0);
+  }, { onHide: () => sound.scene('credits', 0) });
+  if (!eye) return;
   section.classList.add('has-gl');
-
-  let eye = null;
-  let asked = false;
-  const ask = () => {
-    if (asked) return;
-    asked = true;
-    createEye(canvas).then((e) => { eye = e; wake(); }).catch(() => {}).finally(() => { if (!eye) section.classList.remove('has-gl'); });
-  };
-  after.then(ask);                    // once the films are built, get the last frame ready too
   let open = 1;
   let wanted = false;
   const mail = section.querySelector('.contact__mail a');
@@ -31,12 +25,13 @@ export function startContact({ gl, greeting, after }) {
   const gaze = createGaze();
 
   track(section, ({ raw, dt, now }) => {
-    if (!eye) { ask(); return; }
+    eye.goTo(section, 'contact__eye');
     const W = section.clientWidth;
     const H = section.clientHeight;
     const on = motion.on;
     const goal = !on || wanted ? 1 : 1 - smooth(0.74, 0.985, raw.enter);
     open += (goal - open) * (on ? 1 - Math.exp(-dt * (wanted ? 7 : 11)) : 1);
+    sound.scene('contact', on ? smooth(0.2, 0.8, raw.enter) : 0, open);
     const wide = W > H;
     const c = wide ? [W * 0.68, H * 0.31] : [W * 0.5, H * 0.27];
     const r = wide ? Math.min(H * 0.41, W * 0.28) : W * 0.5;
@@ -52,7 +47,7 @@ export function startContact({ gl, greeting, after }) {
       lid: [lerp(r * 0.95, r * 1.42, Math.min(1, o * 1.6)), Math.max(1.1, r * 0.98 * o), 1],
       tint: 1 - smooth(0.004, 0.09, o),
     }, dt);
-  });
+  }, { onHide: () => sound.scene('contact', 0) });
 }
 
 function clock(node) {

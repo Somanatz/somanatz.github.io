@@ -15,8 +15,8 @@ export function start({ el, say }) {
   return {
     frame({ t, info }) {
       if (!info) return;
-      const found = smooth(0.30, 0.40, t);
-      const marked = smooth(0.40, 0.52, t);
+      const found = smooth(0.52, 0.60, t);
+      const marked = smooth(0.58, 0.68, t);
       const { box: b, points } = info;
       const pad = 12;
       box.style.opacity = found;
@@ -27,9 +27,11 @@ export function start({ el, say }) {
         d.style.opacity = p.front ? marked : 0;
         d.setAttribute('d', `M${(p.x - s).toFixed(1)} ${p.y.toFixed(1)}h${s * 2}M${p.x.toFixed(1)} ${(p.y - s).toFixed(1)}v${s * 2}`);
       });
-      if (t < 0.28) say('First, find a face.');
-      else if (t < 0.52) say('Mark five points: the eyes, the nose, the corners of the mouth.');
-      else if (t < 0.74) say('Turn it straight and compare it with the one on file.');
+      if (t < 0.05) say('');
+      else if (t < 0.22) say('Your face is the key.');
+      else if (t < 0.52) say('First, find a face.');
+      else if (t < 0.68) say('Mark five points: the eyes, the nose, the corners of the mouth.');
+      else if (t < 0.80) say('Turn it straight and compare it with the one on file.');
       else if (info.aligned) say(mouse ? 'Match. The door opens. Now move your cursor to turn away.' : 'Match. The door opens.');
       else say('Turned away. No match, no entry.');
     },
