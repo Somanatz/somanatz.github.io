@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { greetingFor, partOfDay } from '../js/lib/greeting.js';
 import { ROLES, roleFromSearch, searchForRole } from '../js/lib/roles.js';
-import { overlapHours, clockIn } from '../js/lib/clock.js';
+import { overlapHours, clockIn, monthIn } from '../js/lib/clock.js';
 import { forward } from '../js/lib/network.js';
 
 const at = (h, m = 0) => new Date(2026, 11, 30, h, m);
@@ -101,4 +101,10 @@ test('network forward pass: scaling, relu and sigmoid', () => {
   const { p, activations } = forward(model, [3, 1]);
   assert.ok(Math.abs(p - 1 / (1 + Math.exp(-1))) < 1e-9);
   assert.deepEqual(activations[0].map((v) => +v.toFixed(6)), [1, 0]);
+});
+
+test('the copyright line turns over to the new month and year by itself', () => {
+  assert.equal(monthIn(new Date('2026-12-30T12:00:00Z')), 'December 2026');
+  assert.equal(monthIn(new Date('2026-12-31T18:29:00Z')), 'December 2026');     // one minute to midnight in Bengaluru
+  assert.equal(monthIn(new Date('2026-12-31T18:30:00Z')), 'January 2027');
 });

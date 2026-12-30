@@ -4,7 +4,7 @@ import { KEY_LIGHT } from '../scenes/eye.js';
 import { track, wake, lerp, smooth } from '../core/scroll.js';
 import { motion } from '../core/motion.js';
 import { sound } from '../core/sound.js';
-import { overlapHours, clockIn } from '../lib/clock.js';
+import { overlapHours, clockIn, monthIn } from '../lib/clock.js';
 import { createGaze } from './hero.js';
 
 export function startContact({ eye, greeting }) {
@@ -51,9 +51,11 @@ export function startContact({ eye, greeting }) {
 }
 
 function clock(node) {
+  const month = document.querySelector('[data-month]');
   const hours = overlapHours(-new Date().getTimezoneOffset());
   const show = () => {
     const now = new Date();
+    month.textContent = monthIn(now);
     const same = now.getTimezoneOffset() === -330;
     const shared = hours === 0
       ? 'Our working days don\u2019t overlap, so email works best.'

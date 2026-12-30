@@ -304,7 +304,7 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius
 .contact__clock { color: #b9b9c2; }
 .contact :focus-visible, .film__frame :focus-visible, .menu nav :focus-visible { outline-color: var(--blue-lit); }
 
-.end { background: var(--film); color: #b9b9c2; padding: 10px var(--gutter) 22px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 30px; font-size: 1rem; }
+.end { background: var(--film); color: #b9b9c2; padding: 10px var(--gutter) 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 30px; font-size: 1rem; }
 .end a { display: inline-block; padding: 6px 0; }
 
 /* ================================================================ Depth on arrival (js/core/scroll.js writes --in) */

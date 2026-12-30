@@ -17,6 +17,13 @@ export function overlapHours(visitorOffset, homeOffset = HOME_OFFSET) {
   return minutes / 60;
 }
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// The month and year for the copyright line, by the same clock
+export function monthIn(date, offset = HOME_OFFSET) {
+  const local = new Date(date.getTime() + offset * 60_000);
+  return `${MONTHS[local.getUTCMonth()]} ${local.getUTCFullYear()}`;
+}
+
 export function clockIn(date, offset = HOME_OFFSET) {
   const local = new Date(date.getTime() + offset * 60_000);
   const two = (n) => String(n).padStart(2, '0');
