@@ -17,7 +17,6 @@ export const ROLES = [
     proof: [
       { text: 'StarAgile internship: business data in Python, R and SQL, reported in Tableau and Power BI.', href: '#staragile' },
       { text: 'AI Finance: five linked tables merged into 8,000 rows to predict overspending.', href: '#ai-finance' },
-      { text: 'AI text detector: 487,235 texts split, modelled and scored, with the errors counted on both sides.', href: '#tin-detector' },
       { text: 'Certified Data Scientist (StarAgile) and Applied Data Science Lab (WorldQuant University).', href: '#credits' },
     ],
   },
@@ -43,7 +42,6 @@ export const ROLES = [
     proof: [
       { text: 'Shift: recorded work judged against written criteria, at 95%+ accuracy.', href: '#shift' },
       { text: 'Eleven months of annotation and evaluation for five AI data companies.', href: '#annotation' },
-      { text: 'AI Finance, looked at again: the training label turned out to be a rule the model could relearn. I say so on the page.', href: '#ai-finance' },
       { text: 'T-Machine: dataset cleaning, annotation checks and consistency reviews for computer vision.', href: '#t-machine' },
     ],
   },
@@ -57,7 +55,6 @@ export const ROLES = [
       { text: 'Quizify: Gemini writes the quiz, Django and Streamlit serve it.', href: '#quizify' },
       { text: 'SHL Recommender: sentence embeddings behind a FastAPI endpoint.', href: '#shl' },
       { text: 'FaceLock: face verification running as its own service behind a Django login.', href: '#facelock' },
-      { text: 'StepWise: a school platform in Django and Next.js, with Gemini writing quizzes, summaries and report cards.', href: '#tin-stepwise' },
       { text: 'T-Machine: models for financial analytics, gaze tracking and chat assistants.', href: '#t-machine' },
     ],
   },
@@ -70,7 +67,6 @@ export const ROLES = [
     proof: [
       { text: 'Soul AI: model answers scored for accuracy, relevance, consistency and following instructions.', href: '#soul-ai' },
       { text: 'Shift: unclear cases and restricted content caught in high-volume queues.', href: '#shift' },
-      { text: 'AI text detector: 95% accurate, and I report what the other 5% looks like.', href: '#tin-detector' },
       { text: 'Try it yourself: review a model\u2019s answer, then compare notes with mine.', href: '#review' },
     ],
   },

@@ -21,7 +21,7 @@ const seen = new IntersectionObserver((entries) => {
 }, { rootMargin: '35% 0px 35% 0px' });
 
 export function track(el, onFrame, { measure = pinned, onHide, ease = 9 } = {}) {
-  const item = { el, onFrame, measure, onHide, ease, near: false, fresh: true, p: 0, enter: 0, exit: 0, v: { p: 0, enter: 0, exit: 0 } };
+  const item = { el, onFrame, measure, onHide, ease, near: false, fresh: true, p: 0, enter: 0, exit: 0 };
   if (el.__track) { item.near = el.__track.near; item.fresh = el.__track.fresh; for (const k of ['p', 'enter', 'exit']) item[k] = el.__track[k]; items.delete(el.__track); }
   el.__track = item;
   items.add(item);
@@ -38,16 +38,6 @@ export function pinned(rect, vh) {
     enter: clamp(1 - rect.top / vh),
     exit: clamp(1 - rect.bottom / vh),
   };
-}
-
-// A critically damped spring: it gathers speed and settles without a jolt or an overshoot. Exact for any frame time.
-export function spring(x, to, v, w, dt) {
-  const off = x - to;
-  const c = v + w * off;
-  const e = Math.exp(-w * dt);
-  const next = to + (off + c * dt) * e;
-  const speed = (v - w * c * dt) * e;
-  return Math.abs(next - to) < 5e-5 && Math.abs(speed) < 5e-4 ? [to, 0] : [next, speed];
 }
 
 export function wake() {
@@ -68,10 +58,12 @@ function loop(now) {
   for (const item of items) if (item.near) reads.push([item, item.measure(item.el.getBoundingClientRect(), vh, item.el)]);
   for (const [item, to] of reads) {
     busy = true;
-    for (const key of ['p', 'enter', 'exit']) {
-      if (item.fresh) { item[key] = to[key]; item.v[key] = 0; } else [item[key], item.v[key]] = spring(item[key], to[key], item.v[key], item.ease * 1.7, dt);
-    }
+    const k = item.fresh ? 1 : 1 - Math.exp(-dt * item.ease);
     item.fresh = false;
+    for (const key of ['p', 'enter', 'exit']) {
+      item[key] += (to[key] - item[key]) * k;
+      if (Math.abs(to[key] - item[key]) < 1e-4) item[key] = to[key];
+    }
     item.raw = to;
     item.onFrame({ p: item.p, enter: item.enter, exit: item.exit, raw: to, dt, real, now: now / 1000, vh });
   }

@@ -5,12 +5,10 @@ import { arrivals } from './core/scroll.js';
 import { greetingFor } from './lib/greeting.js';
 import { roleFromSearch } from './lib/roles.js';
 import { goTo, startLinks } from './core/cut.js';
-import { startWheel } from './core/wheel.js';
 import { createEye } from './scenes/eye.js';
 import { startHero } from './sections/hero.js';
 import { startRoles } from './sections/roles.js';
 import { startFilms } from './sections/films.js';
-import { startTins } from './sections/tins.js';
 import { startReview } from './sections/review.js';
 import { startRewind } from './sections/rewind.js';
 import { startContact } from './sections/contact.js';
@@ -46,16 +44,14 @@ const hero = startHero({ eye, greeting, play, returning });
 
 const roles = startRoles({ role, onChoose: () => hero.blink() });
 const built = startFilms({ gl: hero.gl, ready: hero.ready });
-startTins({ gl: hero.gl, after: built });
 startReview();
 startRewind({ gl: hero.gl, after: built });
 startContact({ eye: hero.gl ? eye : null, greeting });
 startPen();
 globalThis.guide = startGuide({ gl: hero.gl, ready: hero.ready, after: built, greeting, returning, roles });
 if (hero.gl) startDaylight(greeting.part).catch(() => {});
-arrivals('.depth, .depth-sheet, .credits__roll > div, .more li, .notes dl > div', (el, p) => { if (motion.on) sound.arrive(el, p); });
+arrivals('.depth, .depth-sheet, .credits__roll > div, .more li', (el, p) => { if (motion.on) sound.arrive(el, p); });
 startLinks();
-startWheel();
 
 if (location.hash) {
   // the browser makes its own jump to the hash while loading, so land again once it is done

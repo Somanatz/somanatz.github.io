@@ -10,9 +10,9 @@ const CARD = [1.5, 0.9];
 const FOV = 0.86;
 
 const CARDS_VS = `#version 300 es
-in vec2 aPos; in vec3 iAt; in vec4 iTurn; in float iOn; in vec2 iShade;     // iShade: light that reaches it from the lamp, and from the room
+in vec2 aPos; in vec3 iAt; in vec4 iTurn; in float iOn;
 uniform mat4 uVP; uniform vec3 uEye; uniform float uTime, uClear;
-out vec2 vUV; out vec3 vW, vN; flat out vec2 vS; flat out vec2 vL;
+out vec2 vUV; out vec3 vW, vN; flat out vec2 vS;
 void main() {
   float yaw = iTurn.x + sin(uTime * .23 + iTurn.z * 40.) * .07, pit = iTurn.y + sin(uTime * .19 + iTurn.z * 70.) * .03;
   vec3 r = vec3(cos(yaw), 0., -sin(yaw));
@@ -21,17 +21,14 @@ void main() {
   vec3 at = iAt + vec3(0., sin(uTime * .31 + iTurn.z * 60.) * .08, 0.);
   float near = smoothstep(uClear, uClear * 1.35 + 1.4, length(at - uEye)); // nothing brushes the lens, or hides the answers
   vec2 q = aPos * vec2(${CARD[0]}, ${CARD[1]}) * iOn * near;
-  float curl = (iTurn.z - .35) * .42;                              // no card hangs perfectly flat
-  vW = at + r * q.x + u * q.y + n * curl * (aPos.x * aPos.x * 4. - .33) * .30 * iOn * near; vN = normalize(n - r * curl * aPos.x * 1.5); vUV = aPos + .5; vS = iTurn.zw; vL = iShade;
+  vW = at + r * q.x + u * q.y; vN = n; vUV = aPos + .5; vS = iTurn.zw;
   gl_Position = uVP * vec4(vW, 1.);
 }`;
 const CARDS_FS = `#version 300 es
 precision highp float;
-in vec2 vUV; in vec3 vW, vN; flat in vec2 vS; flat in vec2 vL; uniform vec3 uEye, uLamp; uniform float uDim; out vec4 o;
+in vec2 vUV; in vec3 vW, vN; flat in vec2 vS; uniform vec3 uEye, uLamp; uniform float uDim; out vec4 o;
 ${FOCUS}
 float hash(float p) { return fract(sin(p * 127.1) * 43758.5453); }
-float h2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + 1.), f.x), f.y); }
 float bar(vec2 a, vec2 b, vec2 p, vec2 w) { vec2 e = smoothstep(a - w, a + w, p) * smoothstep(b + w, b - w, p); return e.x * e.y; }
 void main() {
   vec3 to = uEye - vW; float d = length(to); to /= d;
@@ -40,17 +37,14 @@ void main() {
   float ink = bar(vec2(.08, .70), vec2(.42 + .42 * hash(vS.x), .82), vUV, w) * .86;
   for (int i = 0; i < 4; i++) { float y = .52 - float(i) * .12; ink += bar(vec2(.08, y), vec2(.55 + .37 * hash(vS.x + float(i) + 1.), y + .042), vUV, w) * .38; }
   ink *= gl_FrontFacing ? 1. : 0.;
-  float close_ = smoothstep(.010, .002, max(w.x, w.y));
-  vec3 stock = mix(vec3(.80, .79, .76), vec3(.74, .69, .58), hash(vS.x * 3.1) * .8) * (1. + (n2(vUV * vec2(90., 54.) + vS.x * 50.) - .5) * .10 * close_ + (n2(vUV * vec2(5., 3.) + vS.x * 20.) - .5) * .07);
-  vec2 rim = min(vUV, 1. - vUV) * vec2(1.5, .9); stock *= 1. - .16 * smoothstep(.05, .0, min(rim.x, rim.y)) * close_;   // handled edges are darker
-  vec3 paper = mix(stock, vec3(.05), ink);
+  vec3 paper = mix(vec3(.80, .79, .76), vec3(.05), ink);
   // a tungsten beam comes down from the upper left; everything else is lit by the dark blue of the room
   vec3 L = normalize(uLamp - vW);
   vec3 axis = normalize(vec3(.62, -.70, -.30));
   float cone = smoothstep(.80, .955, dot(-L, axis));
-  float face = dot(n, L), key = (face > 0. ? face * .95 + .05 : -face * .20 + .03) * vL.x;     // lit from behind, a card only glows a little
-  vec3 c = paper * (vec3(1.62, 1.12, .68) * key * cone * 2.1 + vec3(.040, .055, .095) * (.35 + .8 * abs(dot(n, to))) * vL.y);
-  c += paper * vec3(.62, .60, .58) * abs(dot(n, to)) * exp(-d * .17) * .50 * mix(.6, 1., vL.y);
+  float key = abs(dot(n, L)) * .75 + .25;                          // thin card: light comes through from behind
+  vec3 c = paper * (vec3(1.55, 1.10, .68) * key * cone * 1.35 + vec3(.040, .055, .095) * (.35 + .8 * abs(dot(n, to))));
+  c += paper * vec3(.62, .60, .58) * abs(dot(n, to)) * exp(-d * .17) * .55;
   c *= 1. / (1. + pow(d / 26., 3.));
   o = vec4(c * uDim + vec3(.0035, .0042, .0075), coc(d));
 }`;
@@ -116,27 +110,9 @@ export async function create(canvas, { items, queries }) {
   const quad = new Float32Array([-0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5]);
   const vao = () => { const v = gl.createVertexArray(); gl.bindVertexArray(v); return v; };
   const cardsVAO = vao();
-  const STRIP = 8;
-  attr(gl, cards, 'aPos', Float32Array.from({ length: (STRIP + 1) * 4 }, (_, k) => (k % 2 ? 0.5 - ((k >> 1) % 2) : (k >> 2) / STRIP - 0.5)), 2);
+  attr(gl, cards, 'aPos', quad, 2);
   attr(gl, cards, 'iAt', new Float32Array(home.flat()), 3, { each: 1 });
   attr(gl, cards, 'iTurn', new Float32Array(items.flatMap((it, i) => [(rnd(i, 1) - 0.5) * 1.3, (rnd(i, 2) - 0.5) * 0.6, rnd(i, 3), it[1]])), 4, { each: 1 });
-  // shade: walk from every card towards the lamp and see how many others are in the way
-  const LAMP = [-19, 24, 11];
-  const shade = new Float32Array(n * 2);
-  for (let i = 0; i < n; i++) {
-    const to = LAMP.map((c, k) => c - home[i][k]); const far = Math.hypot(...to); let lamp = 0; let room = 0;
-    for (let j = 0; j < n; j++) {
-      if (j === i) continue;
-      const a = home[j].map((c, k) => c - home[i][k]); const near = Math.hypot(...a);
-      if (near < 2.6) room += (1 - near / 2.6) * 0.34;
-      const along = (a[0] * to[0] + a[1] * to[1] + a[2] * to[2]) / far;
-      if (along < 0.15) continue;
-      const off = Math.sqrt(Math.max(0, near * near - along * along)); const soft = 0.52 + along * 0.05;
-      if (off < soft * 1.5) lamp += clamp((soft * 1.5 - off) / soft) * 0.85 / (1 + along * 0.05);
-    }
-    shade.set([Math.exp(-lamp) * 0.94 + 0.06, Math.exp(-room)], i * 2);
-  }
-  attr(gl, cards, 'iShade', shade, 2, { each: 1 });
   const on = new Float32Array(n).fill(1);
   const onBuf = attr(gl, cards, 'iOn', on, 1, { each: 1, usage: gl.DYNAMIC_DRAW });
   const pickVAO = vao();
@@ -265,7 +241,7 @@ export async function create(canvas, { items, queries }) {
       gl.disable(gl.BLEND);
       gl.bindVertexArray(cardsVAO);
       cards.use({ uVP: VP, uEye: eye, uLamp: lampAt, uTime: clock, uDim: lerp(1, 0.34, come), uClear: lerp(1.5, 10, come), uFocus: focus });
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (STRIP + 1) * 2, n);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
 
       name.draw({
         VP, eye, size: letter, show: bare || past > 1.5 ? 0 : 1, focus, thick: 0.10, slices: 4,

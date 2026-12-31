@@ -44,20 +44,6 @@ Each dark scene starts as a print on the white page, grows to fill the screen as
 its facts. From the career section on, the lights stay down until the end. `Motion off` in the top bar (or the
 reduced-motion setting on a visitor's device) turns all of it into a plain, flat page.
 
-## From my GitHub
-
-Every repository is a film tin that rolls in over the page and opens. The reel inside is as thick as the repository has
-commits. To add or change one, edit its `<li data-tin ...>` in `index.html`:
-
-| Attribute | What it does |
-|---|---|
-| `data-label` | the name on the label, `\n` starts a new line |
-| `data-tools`, `data-dates`, `data-commits` | the small print, and the size of the reel. Keep the sentence in the text the same |
-| `data-paint` | the colour of the tin as red, green, blue and roughness, each from 0 to 1 |
-
-Phones, `Motion off` and browsers without 3D show a list with a still picture of each tin from `assets/tins/`, so a new
-tin needs a picture there too, named after its id (`tin-stepwise` uses `stepwise.webp`). `node --test` checks that.
-
 ## The presenter and the tour
 
 When someone arrives, a 3D version of me walks in, waves and follows their cursor. `Play my intro` starts a tour: black
@@ -97,7 +83,6 @@ Always off when the page opens. Nothing is downloaded until someone presses `Pla
 | SHL Recommender | a swish for the search, ten cards dealt one by one, a pen striking out each miss |
 | FaceLock | a scanner hum that rises with the light, five taps for the five points, then a dial, a vault and a thud |
 | Quizify | a film projector, the curtain, three lamps, a murmuring audience that hushes, applause or a dull knock |
-| From my GitHub | a tin rumbling as fast as it rolls, its lid popping off and pressed back on |
 | Career | a film reel rewinding, faster when you scroll faster, and a rush of air at every new year |
 | Credits and the end | the projector again, the eye closing, one last heartbeat |
 | Clicks, sliders, marks | a key press, clicks that rise with the slider, a pen, a rubber stamp on the review |
@@ -113,7 +98,6 @@ delete the three `data-sound-toggle` buttons in `index.html`. While he talks, ev
 | What | Where |
 |---|---|
 | Jobs, projects, skills, contact | `index.html` |
-| GitHub repositories and the notes behind each project | `index.html` |
 | Role pitches and proof | `js/lib/roles.js` |
 | Greetings by time of day | `js/lib/greeting.js` |
 | Quiz questions | `js/sections/film-stage.js` |
@@ -131,7 +115,6 @@ and keep only the roles it supports.
 
 - **AI Finance**: the 1,000 towers are the 1,000 payments in the project's dataset, and the sliders run the project's own trained network (2,497 weights).
 - **SHL Recommender**: 518 catalogue entries placed by the same language model the project uses, with its real top ten for each search.
-- **From my GitHub**: commit counts, dates and results come from the repositories themselves (checked 31 December 2026).
 - `tools/extract_finance.py` and `tools/extract_library.py` rebuild `data/` from the project files.
 
 ## Check it

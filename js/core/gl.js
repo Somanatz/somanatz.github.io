@@ -8,9 +8,9 @@ void main() { v = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = v
 // the page itself wait, so scenes hold the picture they have until the card is free again.
 export const card = { busy: false };
 
-export function openGL(canvas, { alpha = false, smooth = false } = {}) {
+export function openGL(canvas, { alpha = false } = {}) {
   if (new URLSearchParams(location.search).has('nogl')) return null; // for testing the still-image version
-  const gl = canvas.getContext('webgl2', { alpha, antialias: smooth, premultipliedAlpha: true, powerPreference: 'high-performance' });
+  const gl = canvas.getContext('webgl2', { alpha, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
   if (!gl) return null;
   gl.vao = gl.createVertexArray();
   gl.bindVertexArray(gl.vao);
@@ -211,7 +211,7 @@ precision highp float;
 in vec2 v; out vec4 o; uniform sampler2D uTex; uniform float uStride, uCut;
 void main() {
   vec3 c = vec3(0.); float n = 0.;
-  for (int i = -6; i <= 6; i++) { float w = exp(-float(i * i) * .055); vec3 s = texture(uTex, v + vec2(float(i) * uStride, 0.)).rgb; float l = max(s.r, max(s.g, s.b)); c += s * smoothstep(uCut, uCut * 2.4 + .01, l) * w; n += w; }
+  for (int i = -6; i <= 6; i++) { float w = exp(-float(i * i) * .055); c += max(texture(uTex, v + vec2(float(i) * uStride, 0.)).rgb - uCut, 0.) * w; n += w; }
   o = vec4(c / n, 1.);
 }`;
 const PRINT = `#version 300 es
@@ -230,8 +230,6 @@ void main() {
   s += vec3(1., .20, .05) * min(g.r, g.g * 1.6) * uBloom * .10;     // film stock glows red around bright, warm things
   s += texture(uStreak, q).rgb * vec3(.24, .44, 1.) * uFlare;
   s *= uExpose * mix(1., smoothstep(1.02, .20, length(c * vec2(1.02, 1.12))), uVig);
-  float top = max(s.r, max(s.g, s.b));                             // very bright colours burn towards white, as they do on film
-  s = mix(s, vec3(dot(s, vec3(.27, .60, .13))) + top * .22, smoothstep(1.1, 9., top) * .62);
   s = (s * (2.51 * s + .03)) / (s * (2.43 * s + .59) + .14);       // filmic curve
   s = pow(clamp(s, 0., 1.), vec3(1. / 2.2));
   s = s * uGain + uLift * (1. - s);
@@ -294,7 +292,7 @@ export function filmFinish(gl, { depth: useDepth = true, soften = false } = {}) 
         }
         sizeTarget(flat, w, h);
         if (soft) sizeTarget(blurred, w / 2, h / 2);
-        for (const s of smear) sizeTarget(s, w / 4, h / 4);
+        for (const s of smear) sizeTarget(s, w / 4, h / 8);
         mips.forEach((m, i) => sizeTarget(m, w >> (i + 1), h >> (i + 1)));
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER, scene);
@@ -316,7 +314,7 @@ export function filmFinish(gl, { depth: useDepth = true, soften = false } = {}) 
       let from = flat;
       mips.forEach((m, i) => { pass(m, from); down.use({ uTex: 0, uStep: [1 / from.w, 1 / from.h], uCut: i ? -0.6 : cut }); tri(); from = m; });
       if (flare > 0) {
-        pass(smear[0], mips[2]); streak.use({ uTex: 0, uStride: 1.6 / smear[0].w, uCut: 1.5 }); tri();   // only real light sources smear, not every lit window
+        pass(smear[0], mips[1]); streak.use({ uTex: 0, uStride: 1.6 / smear[0].w, uCut: 0.55 }); tri();
         pass(smear[1], smear[0]); streak.use({ uTex: 0, uStride: 6 / smear[0].w, uCut: 0 }); tri();
         pass(smear[0], smear[1]); streak.use({ uTex: 0, uStride: 19 / smear[0].w, uCut: 0 }); tri();
       }

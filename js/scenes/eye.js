@@ -1,9 +1,9 @@
 // A close-up eye. Fibres are drawn once into a texture; each frame only lights and places them.
 
-import { FULL, openGL, program, compiled, sizer, card, lite } from '../core/gl.js';
+import { FULL, openGL, program, compiled, sizer, card } from '../core/gl.js';
 
-const TW = lite ? 2048 : 4096;     // sharp even when the pupil fills the screen
-const TH = lite ? 512 : 1024;
+const TW = 2048;
+const TH = 512;
 
 // x = around the iris, y = pupil edge (0) to outer edge (1). rgb = pigment, a = height
 const BAKE = `#version 300 es
@@ -30,16 +30,15 @@ void main() {
   float broad = ridge(vec2(A * 58., r * .7 + 2.), 58.);
   float mid = max(ridge(vec2(A * 128., r * 1.1 + 9.), 128.), .82 * ridge(vec2(B * 104., r * .9 + 4.), 104.));
   float fine = ridge(vec2(A * 300., r * 1.8 + 4.), 300.);
-  float hair = ridge(vec2(B * 620., r * 2.6 + 1.), 620.) * .7 + ridge(vec2(A * 1240., r * 3.4 + 6.), 1240.) * .3;
+  float hair = ridge(vec2(B * 620., r * 2.6 + 1.), 620.);
   float fib = pow(broad, 3.) * .34 + pow(mid, 3.2) * .52 + pow(fine, 2.4) * .30 + pow(hair, 2.) * .12;
   float inner = pow(ridge(vec2(a * 170., r * 3.), 170.), 1.8) * .5 + pow(ridge(vec2(a * 330., r * 5. + 2.), 330.), 1.6) * .35;
   float f = mix(inner, fib, outer);
 
-  // crypts: long lens-shaped openings where the front layer of fibres parts, following the fibres
-  float gap1 = n2(vec2(A * 46. + .5 * n2(vec2(a * 30., r * 4.), 30.), r * 2.1 + 1.3), 46.), gap2 = n2(vec2(B * 92., r * 3.6 + 2.), 92.);
-  float pits = smoothstep(.70, .93, gap1) * smoothstep(ring + .02, ring + .13, r) * (1. - smoothstep(.46, .72, r));
-  float small = smoothstep(.76, .95, gap2) * outer * (1. - smoothstep(.62, .92, r)) * .5;
-  float hole = max(pits, small) * (.55 + .45 * (1. - fib));
+  // open pits between the fibres, mostly just outside the ring
+  float pits = smoothstep(.62, .84, n2(vec2(A * 34., r * 3.1 + 1.3), 34.)) * smoothstep(ring + .01, ring + .09, r) * (1. - smoothstep(.52, .74, r));
+  float small = smoothstep(.72, .88, n2(vec2(A * 74., r * 8. + 2.), 74.)) * outer * (1. - smoothstep(.7, .95, r)) * .55;
+  float hole = max(pits, small);
 
   float lip = exp(-pow((r - ring) / .042, 2.));
   float folds = (sin((r + fbm(vec2(a * 14., 3.), 14.) * .06) * 78.) * .5 + .5) * smoothstep(.58, .9, r);
@@ -54,10 +53,10 @@ void main() {
   c *= 1. - .84 * hole;
   c *= 1. - .07 * folds;
   c *= .82 + .36 * fbm(vec2(a * 5., r * 2. + 6.), 5.);
-  for (int i = 0; i < 4; i++) {                                    // a few small freckles
-    vec2 at = vec2(h1(vec2(float(i), 3.1)), .50 + .40 * h1(vec2(float(i), 8.7)));
-    vec2 d = vec2(fract(a - at.x + .5) - .5, r - at.y) * vec2(15., 5.);
-    c = mix(c, umber * .7, .5 * smoothstep(.14, .02, length(d) + (n2(vec2(a * 200., r * 40.), 200.) - .5) * .09));
+  for (int i = 0; i < 5; i++) {                                    // a few freckles
+    vec2 at = vec2(h1(vec2(float(i), 3.1)), .42 + .45 * h1(vec2(float(i), 8.7)));
+    vec2 d = vec2(fract(a - at.x + .5) - .5, r - at.y) * vec2(9., 3.2);
+    c = mix(c, umber * .5, .75 * smoothstep(.13, .05, length(d) + (n2(vec2(a * 200., r * 40.), 200.) - .5) * .05));
   }
   float height = f * .55 + lip * .42 - hole * .6 - folds * .02 + .24;
   o = vec4(sqrt(clamp(c, 0., 1.)), clamp(height, 0., 1.));
@@ -96,9 +95,6 @@ void main() {
   float r = (d - uPupil) / (1. - uPupil);
   float lod = max(0., log2(${TW}. / (6.2831853 * max(d, .04) * uR * uPx))) + uBlur + smoothstep(.62, 1.08, d) * 1.1;
 
-  float sink = (.62 - textureLod(uIris, vec2(a, r), lod + 1.).a) * .085;   // parallax: deep places slide as the eye turns
-  vec2 slip = (uGaze * .9 + vec2(.16, .20)) * sink;
-  a -= dot(slip, tg) / (6.2831853 * max(d, .1)); r -= dot(slip, rd);
   vec4 t = textureLod(uIris, vec2(a, r), lod);
   float da = exp2(lod) * 1.4 / ${TW}., dr = exp2(lod) * 1.4 / ${TH}.;
   float ha = textureLod(uIris, vec2(a + da, r), lod).a - textureLod(uIris, vec2(a - da, r), lod).a;
@@ -109,22 +105,16 @@ void main() {
   float lit = max(dot(n, L), 0.);
   vec3 pig = t.rgb * t.rgb;
 
-  vec3 col = pig * uKey * (.035 + 1.18 * pow(lit, 2.1));
+  vec3 col = pig * uKey * (.05 + 1.35 * pow(lit, 1.7));
   float far = pow(max(dot(rd, away), 0.), 1.6) * smoothstep(.12, .75, r);
-  col += pig * uKey * far * .72 * (.35 + lit);                    // light gathers on the far side of a cornea
-  float arc = exp(-pow((d - .70 - .05 * dot(rd, tg.yx)) / .13, 2.)) * pow(max(dot(rd, away), 0.), 5.);
-  col += pig * vec3(1., .80, .52) * uKey * arc * 1.35;              // and is bent into a bright crescent
-  float under = textureLod(uIris, vec2(a + da * 7., r + dr * 9.), lod + 1.).a - t.a;
-  col *= 1. - .55 * clamp(under * 1.8, 0., 1.);                    // raised fibres shade the ones beside them
+  col += pig * uKey * far * 1.25 * (.45 + lit);                    // light gathers on the far side of a cornea
   col += vec3(1., .72, .4) * pow(lit, 18.) * t.a * .10;
   col *= mix(.22, 1., smoothstep(-1.02, -.22, p.y));               // shade of the upper lid
   col *= smoothstep(-.012, .05, r);                                // pupil
-  float rim = .985 + .012 * (n2(vec2(a * 40., 1.)) - .5);
-  col *= 1. - .80 * exp(-pow((d - rim) / (d < rim ? .085 : .045), 2.)); // dark outer ring, soft towards the iris
+  col *= 1. - .86 * exp(-pow((d - .985) / .05, 2.));               // dark outer ring
   float white = smoothstep(.93, 1.05, d);
-  vec2 vp = vec2(atan(p.y, p.x) * 6., (d - 1.) * 2.2); vp += (vec2(n2(vp * 2.3), n2(vp * 2.3 + 7.)) - .5) * .9;
-  float vein = smoothstep(.030, .0, abs(n2(vp * vec2(3.2, .55) + 3.) - .5)) * .13 * smoothstep(.45, .75, n2(vp * 1.1 + 5.)) + smoothstep(.040, .0, abs(n2(vp * vec2(8., 1.1) + 11.) - .5)) * .09;
-  vec3 sclera = mix(vec3(.70, .66, .64), vec3(.50, .20, .16), vein) * uKey * .105 * (.72 + .5 * n2(p * 2.3)) * exp(-max(d - 1., 0.) * 2.1) * mix(.2, 1., smoothstep(-1.4, .4, p.y));
+  float vein = smoothstep(.10, .0, abs(n2(p * vec2(4., 9.) + 3.) - .5)) * .22 + smoothstep(.06, .0, abs(n2(p * vec2(11., 7.)) - .5)) * .12;
+  vec3 sclera = mix(vec3(.62, .56, .53), vec3(.55, .16, .11), vein) * uKey * .075 * exp(-max(d - 1., 0.) * 2.1) * mix(.2, 1., smoothstep(-1.4, .4, p.y));
   col = mix(col, sclera, white);
 
   // the screen it is looking at: this page, with the visitor's cursor on it
@@ -136,21 +126,16 @@ void main() {
   vec2 hs = vec2(.172, .112);
   float s = box(q, hs, .020);
   vec2 uv = q / hs;
-  float soft = .0050 + .0035 * exp2(uBlur);
+  float soft = .0085 + .004 * exp2(uBlur);
   vec3 page = vec3(.90, .95, 1.) * (1.12 - .34 * dot(uv, uv) * .5);
   page *= mix(1., .70, 1. - smoothstep(-.10, .12, box(uv - vec2(.0, -.30), vec2(.80, .42), .05)));
   page *= 1. - .20 * step(.38, uv.y) * step(uv.y, .80) * step(abs(uv.x + .40), .42) * smoothstep(.40, .60, abs(fract(uv.y * 5.2) - .5) * 2.);
   page = mix(page, vec3(.02, .26, 2.4), 1. - smoothstep(.055, .10, length((uv - uDot) * vec2(hs.x / hs.y, 1.))));
   float glass = 1. - smoothstep(.72, .98, d);
-  float sheen = (1. - smoothstep(-soft, soft, s)) * mix(.62, .20, smoothstep(-1., 1., uv.y)) * (.86 + .28 * n2(uv * 1.7 + 3.));
-  sheen *= 1. - .82 * smoothstep(.030, .012, abs(uv.x - .02)) - .82 * smoothstep(.040, .016, abs(uv.y + .12)) * step(.030, abs(uv.x - .02));   // the bars of a window
-  col += page * vec3(.93, .97, 1.05) * max(sheen, 0.) * glass;
+  col += page * (1. - smoothstep(-soft, soft, s)) * .92 * glass;
   col += vec3(.75, .86, 1.) * exp(-max(s, 0.) * 15.) * .035 * glass;
   vec2 fl = raw - vec2(-.30, -.315) + uGaze * .46;                 // anamorphic streak off the reflection, always level
   col += (vec3(.10, .24, 1.) * exp(-pow(fl.y * 34., 2.)) * exp(-abs(fl.x) * 1.5) * 1.1 + vec3(.5, .7, 1.) * exp(-pow(fl.y * 120., 2.)) * exp(-abs(fl.x) * 2.6) * .7) * uFlare;
-  vec2 g2 = p - vec2(.44, .40) + uGaze * .5; g2 = mat2(.8, .6, -.6, .8) * g2;
-  col += uKey * vec3(1., .86, .70) * exp(-pow(g2.x / .030, 2.) - pow(g2.y / .16, 2.)) * .085 * glass;
-  col += uKey * vec3(.55, .66, .85) * pow(clamp((d - .55) * 2.2, 0., 1.), 3.) * smoothstep(1.05, .95, d) * .030 * (.4 + n2(p * 3. + uGaze * 2.));   // the wet edge of the cornea catches the room
   col += uKey * vec3(1., .82, .6) * smoothstep(.05, .0, abs(d - .89)) * pow(max(dot(rd, vec2(.55, .83)), 0.), 6.) * .045;
 
   vec2 fr = (px - uFrame.xy) / uFrame.zw - .5;
@@ -185,7 +170,7 @@ export async function createEye(canvas) {
     await compiled(gl, [bake, next]);
     tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texStorage2D(gl.TEXTURE_2D, 1 + Math.log2(TH), gl.RGBA8, TW, TH);
+    gl.texStorage2D(gl.TEXTURE_2D, 10, gl.RGBA8, TW, TH);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);

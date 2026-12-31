@@ -14,7 +14,7 @@ if os.name == 'nt':                                                             
     class _P(ctypes.Structure): _fields_ = [('v', ctypes.c_ulong), ('c', ctypes.c_ulong), ('s', ctypes.c_ulong)]
     _k = ctypes.WinDLL('kernel32'); _k.GetCurrentProcess.restype = ctypes.c_void_p; _s = _P(1, 1, 0); _k.SetProcessInformation(ctypes.c_void_p(_k.GetCurrentProcess()), 4, ctypes.byref(_s), ctypes.sizeof(_s))
 SR = 44100; norm = lambda t: re.sub(r'[^a-z0-9 ]', '', t.lower().replace('-', ' ')).split()
-SAME = {'quizify': 'quizify', 'facelock': 'face lock', 'staragile': 'star agile', 'stepwise': 'step wise', '150': 'a hundred and fifty', 'xrays': 'x rays', '518': 'five hundred and eighteen', '44': 'forty four', '95': 'ninety five', 'shl': 's h l', 'tmachine': 't machine', '10': 'ten', '5': 'five', '1000': 'a thousand', '6': 'six', '3': 'three', '4': 'four', 'percent': 'percent'}
+SAME = {'quizify': 'quizify', 'facelock': 'face lock', 'staragile': 'star agile', 'xrays': 'x rays', '518': 'five hundred and eighteen', '44': 'forty four', '95': 'ninety five', 'shl': 's h l', 'tmachine': 't machine', '10': 'ten', '5': 'five', '1000': 'a thousand', '6': 'six', '3': 'three', '4': 'four', 'percent': 'percent'}
 def tidy(t):
     t = t.lower().replace('%', ' percent').replace('-', ' '); t = re.sub(r"[^a-z0-9' ]", ' ', t); return ' '.join(SAME.get(w.replace("'", ''), w.replace("'", '')) for w in t.split()).split()
 def close(a, b): return difflib.SequenceMatcher(a=tidy(a), b=tidy(b), autojunk=False).ratio()
@@ -34,7 +34,7 @@ if __name__ == '__main__':
     if '--pick' in sys.argv: sys.exit()
     # ---------------------------------------------------------------- one track
     REC = rec; W.recognizer = lambda: REC; lips.words = lambda wav, text: W.timings(wav, text); from scipy.signal import butter, sosfilt
-    GAP = {'01': .45, '02': .45, '03': 1.95, '04': .45, '05': .80, '06': .75, '07': .45, '08': .45, '09': .55, '10': 1.75, '11': .45, '12': .50, '13': 1.70, '14': .55, '15': .50, '16': .45, '17': 1.60, '18': .60, '19': 1.60, '20': 1.35, '33': .50, '34': .55, '35': 1.60, '21': 2.10, '22': .75, '23': .60, '24': .60, '25': .70, '26': .60, '27': .60, '28': .65, '29': 1.10, '30': .95, '31': .50, '32': 2.2}
+    GAP = {'01': .45, '02': .45, '03': 1.95, '04': .45, '05': .80, '06': .75, '07': .45, '08': .45, '09': .55, '10': 1.75, '11': .45, '12': .50, '13': 1.70, '14': .55, '15': .50, '16': .45, '17': 1.60, '18': .60, '19': 1.60, '20': .75, '21': 2.10, '22': .75, '23': .60, '24': .60, '25': .70, '26': .60, '27': .60, '28': .65, '29': 1.10, '30': .95, '31': .50, '32': 2.2}
     def kw(x):
         from scipy.signal import lfilter
         y = lfilter([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585], x); return lfilter([1, -2, 1], [1, -1.99004745483398, 0.99007225036621], y)
@@ -51,10 +51,10 @@ if __name__ == '__main__':
             k = said.split(); plain = [re.sub(r'[^a-z-]', '', w[0].lower()) for w in ws]
             for i in range(len(ws) - len(k) + 1):
                 if plain[i:i + len(k)] == k: ws = ws[:i] + [[seen, ws[i][1], ws[i + len(k) - 1][2]]] + ws[i + len(k):]; break
-        show = {'T': 'T-Machine', 'Star': 'StarAgile,', 'Step': 'StepWise,'}; out = []; skip = False
+        show = {'T': 'T-Machine', 'Star': 'StarAgile,'}; out = []; skip = False
         for i, w in enumerate(ws):
             if skip: skip = False; continue
-            if id_ in ('25', '27', '34') and w[0] in show: out.append([show[w[0]], w[1], ws[i + 1][2]]); skip = True
+            if id_ in ('25', '27') and w[0] in show: out.append([show[w[0]], w[1], ws[i + 1][2]]); skip = True
             else: out.append(w)
         lines.append({'id': id_, 'at': place, 'start': round(t, 3), 'end': round(t + d, 3), 'words': out}); bits.append((t, r)); track.append(x.astype(np.float32)); gap = GAP[id_]; track.append(np.zeros(int(gap * SR), np.float32)); t += len(x) / SR + int(gap * SR) / SR
     x = np.concatenate(track); secs = len(x) / SR; n = int(secs * F) + 3; M = np.zeros((5, n)); M[1] = 100

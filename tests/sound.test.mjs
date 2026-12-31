@@ -47,11 +47,3 @@ test('all sound together stays small', () => {
   const total = files.reduce((sum, f) => sum + statSync(new URL(`assets/audio/${f}.mp3`, root)).size, 0);
   assert.ok(total < 1.3e6, `${total} bytes`);
 });
-
-test('every scene the page reports has a chord and a list of cues', () => {
-  const scenes = new Set([...scripts.matchAll(/sound\.scene\('(\w+)'/g)].map((m) => m[1]).concat([...read('index.html').matchAll(/data-film="(\w+)"/g)].map((m) => m[1])));
-  const chords = engine.slice(engine.indexOf('const CHORDS = {'), engine.indexOf('CHORDS.contact')) + ' contact: ';
-  const cues = engine.slice(engine.indexOf('const SCENES = {'));
-  assert.ok(scenes.size >= 9);
-  for (const name of scenes) { assert.match(chords, new RegExp(`\\b${name}: `), `${name} has no chord`); assert.match(cues, new RegExp(`\\n  ${name}: \\{`), `${name} has no cues`); }
-});

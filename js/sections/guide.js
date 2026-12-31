@@ -6,7 +6,6 @@ import { sound } from '../core/sound.js';
 import { positionOf, blinkThen } from '../core/cut.js';
 import { wake } from '../core/scroll.js';
 import { placeFor } from './films.js';
-import { tinPlace } from './tins.js';
 import { mouthAt } from '../lib/speech.js';
 import { createActor } from '../lib/actor.js';
 import { createRig, clamp } from '../lib/rig.js';
@@ -109,7 +108,7 @@ export function startGuide({ gl, ready, after, greeting, returning, roles }) {
   const survey = () => {                                              // the places on this screen, measured once per size
     const film = (id, t) => placeFor(document.getElementById(id), t) ?? middle($(`#${id} .film__frame`)); const end = root.scrollHeight - innerHeight; const pinnedEnd = (el) => el.offsetTop + el.offsetHeight - innerHeight; const hero = $('.hero');
     const c = $('.credits'); const creditsAt = (k) => c.offsetTop - innerHeight * 0.55 + (c.offsetHeight + innerHeight * 0.1) * k; const roleY = motion.on && gl && hero.offsetHeight > innerHeight * 1.5 ? pinnedEnd(hero) + 2 : $('.roles').offsetTop - tour.topBar();
-    return route(data, { top: () => 0, roles: (k) => roleY + k * Math.max(0, $('.roles__list').getBoundingClientRect().height + 150 + $('#roles-title').offsetHeight - (innerHeight - tour.bar())), work: () => middle($('#work-title')), film, home: (id) => placeFor(document.getElementById(id)) ?? middle($(`#${id} .film__card`)), more: () => middle($('.more')), tin: (i, how) => tinPlace(i, how) ?? middle($(i ? '#tin-detector' : '#tin-stepwise')), review: () => middle($('.review__sheet')), job: (id) => (id ? positionOf(document.getElementById(id)) : root.classList.contains('is-flying') ? $('.rewind').offsetTop + 4 : middle($('.rewind__head'))), credits: creditsAt, contact: () => end });
+    return route(data, { top: () => 0, roles: (k) => roleY + k * Math.max(0, $('.roles__list').getBoundingClientRect().height + 150 + $('#roles-title').offsetHeight - (innerHeight - tour.bar())), work: () => middle($('#work-title')), film, home: (id) => placeFor(document.getElementById(id)) ?? middle($(`#${id} .film__card`)), more: () => middle($('.more')), review: () => middle($('.review__sheet')), job: (id) => (id ? positionOf(document.getElementById(id)) : root.classList.contains('is-flying') ? $('.rewind').offsetTop + 4 : middle($('.rewind__head'))), credits: creditsAt, contact: () => end });
   };
 
   function step(now) {

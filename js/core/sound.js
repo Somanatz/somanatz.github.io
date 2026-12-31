@@ -14,12 +14,12 @@ const LEVEL = {
   // the camera and the eye
   open: 0.433, close: 0.325, pass: 0.364, swish: 0.425, lens: 0.378, heart: 0.668, drop: 1.062,
   // the scenes
-  thunder: 0.739, car: 0.24, gust: 0.398, blocks: 0.392, cards: 0.43, latch: 0.323, ratchet: 0.367, vault: 0.497, curtain: 1.361, lamp: 0.776, right: 0.548, wrong: 0.677, tinopen: 0.52, tinshut: 0.46,
+  thunder: 0.739, car: 0.24, gust: 0.398, blocks: 0.392, cards: 0.43, latch: 0.323, ratchet: 0.367, vault: 0.497, curtain: 1.361, lamp: 0.776, right: 0.548, wrong: 0.677,
   // beds
-  rain: 0.367, projector: 0.054, murmur: 0.145, tape: 0.199, day: 0.055, night: 0.075, roll: 0.42,
+  rain: 0.367, projector: 0.054, murmur: 0.145, tape: 0.199, day: 0.055, night: 0.075,
 };
 // Beds repeat for as long as they are needed. Their files are cut so that exactly this many seconds join up.
-const LOOP = { tape: 1.576, projector: 2.563, murmur: 11.6, rain: 12.4, day: 12.4, night: 12.4, roll: 3.6 };
+const LOOP = { tape: 1.576, projector: 2.563, murmur: 11.6, rain: 12.4, day: 12.4, night: 12.4 };
 let share = 1;                             // turned down while someone is speaking over it
 const VOLUME = 0.48;                       // everything together. The limiter adds about 6 dB of its own
 const AIR = 0.34;
@@ -36,7 +36,6 @@ const CHORDS = {
   library: chord(3, 10, 14, 17, 26),   // F C E G E: warm
   face: chord(0, 1, 7, 12, 19),        // D Eb A D A: a held breath
   stage: chord(-4, 3, 10, 14, 19),     // Bb F C E A: bright
-  tins: chord(0, 7, 12, 16, 26),       // D A D F# E: daylight, wood and metal
   tunnel: chord(-7, 5, 10, 14, 21),    // G G C E B: moving
   credits: chord(0, 7, 14, 16, 21),    // D A E F# B: home
 };
@@ -283,14 +282,6 @@ const SCENES = {
       if (fell('stage curtain', t, 0.80)) shoot('curtain', { rate: 1.06, gain: 0.85 });
       [[0.505, -0.6, 0.98], [0.585, 0.6, 1.03], [0.685, 0, 1.08]].forEach(([at, pan, rate], k) => { if (rose(`stage lamp ${k}`, t, at)) shoot('lamp', { rate, pan, cut: 1.3, gap: 0.02 }); });
       if (rose('stage card', t, 0.80)) shoot('page');
-    },
-  },
-  // film tins on paper. t counts tins: whole numbers are stops. A tin rumbles as fast as it rolls
-  tins: {
-    beds(amount, t, { speed = 0 }) { bed('roll', amount * smooth(0.02, 0.7, speed), 0.14, 0.82 + 0.4 * clamp(speed)); },
-    cues(t, { open }) {
-      if (rose('tin lid', open, 0.03)) shoot('tinopen', { rate: some(0.08) });
-      if (fell('tin lid back', open, 0.10)) shoot('tinshut', { rate: some(0.08) });
     },
   },
   // years going by: a film reel rewinding, faster when you scroll faster
