@@ -13,6 +13,7 @@ export const CHAPTERS = {
   face: { name: 'FaceLock', x: 0.85, tall: 0.76, light: 'face' },
   stage: { name: 'Quizify', x: 0.14, tall: 0.70, light: 'stage' },
   more: { name: 'Smaller things', x: 0.12, tall: 0.50, light: 'paper', phone: [0.85, 0.34] },
+  github: { name: 'From my GitHub', x: 0.492, tall: 0.50, light: 'paper', phone: [0.85, 0.32] },
   review: { name: 'Reviewing', x: 0.13, tall: 0.62, light: 'paper', phone: [0.85, 0.33] },
   career: { name: 'My career, backwards', x: 0.91, tall: 0.68, light: 'tunnel', phone: [0.84, 0.36] },
   credits: { name: 'Tools I use', x: 0.14, tall: 0.74, light: 'dark', phone: [0.16, 0.40] },
@@ -33,6 +34,7 @@ export const ACTS = [
   ['14', 'FaceLock', 'pointR'], ['14', 'face', 'heart'], ['15', 'finds', 'stay'], ['15', 'compares', 'narrow'], ['16', 'hard', 'think'], ['16', 'strict', 'narrow', 0.2, 2], ['16', 'loose', 'wide'], ['17', 'pulls', 'heart'],
   ['18', 'Quizify', 'bow', -0.35], ['18', 'pick', 'pointUpR'], ['18', 'marks', 'thumb'], ['19', 'quiz', 'offerL'], ['19', 'Come', 'hello'],
   ['20', 'smaller', 'small'], ['20', 'Tweet', 'beatR'], ['20', 'X-rays,', 'beatL'], ['20', 'video,', 'pointL'],
+  ['33', 'tins', 'pointL'], ['33', 'thicker', 'wide'], ['34', 'full', 'thumb'], ['34', 'students', 'explain'], ['34', 'commits', 'tell'], ['35', 'gold', 'pointL'], ['35', 'person', 'shrug'], ['35', 'wrong', 'narrow'],
   ['21', 'This', 'pointL'], ['21', 'three', 'three'], ['21', 'find', 'think'],
   ['22', 'backwards', 'back'], ['23', 'review', 'beatR'], ['23', '95%', 'thumb'], ['24', 'five', 'explain'], ['25', 'built', 'beatL'], ['25', 'why', 'tell'], ['26', 'scored', 'beatR'], ['27', 'Python,', 'explain'], ['28', 'degree', 'heart'], ['29', 'started', 'small'],
   ['30', 'tools', 'offerL'], ['30', 'rolling', 'pointUpL'], ['31', "that's", 'heart'], ['31', 'open', 'wide'], ['32', 'write', 'pointDown'], ['32', 'Thank', 'namaste', 0.15],
@@ -72,7 +74,7 @@ export function chapters(tour) { const out = []; for (const l of tour.lines) if 
 export const chapterAt = (list, t, early = 0.6) => { let c = list[0]; for (const x of list) if (t >= x.t - early) c = x; return c; };
 
 // Where the page is at any moment. at = functions that give scroll positions for places on this screen:
-//   top(), roles(), work(), film(id, t), home(id), more(), review(), job(id), credits(k), contact()
+//   top(), roles(), work(), film(id, t), home(id), more(), tin(i, how) (how: 0 closed .. 1 open), review(), job(id), credits(k), contact()
 export function route(tour, at) {
   const L = (id) => tour.lines.find((l) => l.id === id), s = (id) => L(id).start, e = (id) => L(id).end; const keys = []; const go = (t, y) => { const last = keys.at(-1); keys.push([last ? Math.max(t, last[0] + 0.05) : t, last ? Math.max(y, last[1]) : y]); };
   go(0, at.top()); go(e('03') + 0.10, at.top()); go(s('04') + 0.20, at.roles(0)); go(s('04') + 4.2, at.roles(0)); go(e('04') - 2.2, at.roles(1)); go(e('05') + 0.05, at.roles(1));
@@ -81,7 +83,8 @@ export function route(tour, at) {
   go(s('11') + 0.3, at.film('shl', 0)); go(s('11') + 1.6, at.film('shl', 0.12)); go(e('11'), at.film('shl', 0.44)); go(e('12') - 0.7, at.film('shl', 0.86)); go(s('13') + 0.6, at.film('shl', 0.97)); go(e('13') + 0.1, at.film('shl', 1)); go(e('13') + 1.1, at.home('shl'));
   go(s('14') + 0.3, at.film('facelock', 0)); go(s('14') + 1.5, at.film('facelock', 0.10)); go(s('15'), at.film('facelock', 0.22)); go(s('15') + 2.6, at.film('facelock', 0.60)); go(e('15') + 0.1, at.film('facelock', 0.83)); go(e('17') + 0.1, at.film('facelock', 1)); go(e('17') + 1.0, at.home('facelock'));
   go(s('18') + 0.3, at.film('quizify', 0)); go(s('18') + 1.7, at.film('quizify', 0.30)); go(e('18') - 0.3, at.film('quizify', 0.74)); go(s('19') + 0.7, at.film('quizify', 0.98)); go(e('19') + 0.1, at.film('quizify', 1.02)); go(e('19') + 1.0, at.home('quizify'));
-  go(s('20') + 0.7, at.more()); go(e('20'), at.more()); go(s('21') + 0.7, at.review()); go(e('21') + 0.2, at.review());
+  go(s('20') + 0.7, at.more()); go(e('20'), at.more());
+  go(s('33') + 0.9, at.tin(0, 0.1)); go(e('33') - 0.4, at.tin(0, 0.75)); go(e('34') - 0.3, at.tin(0, 1)); go(s('35') + 0.5, at.tin(1, 0)); go(s('35') + 2.2, at.tin(1, 0.9)); go(e('35') + 0.1, at.tin(1, 1)); go(s('21') + 0.7, at.review()); go(e('21') + 0.2, at.review());
   go(s('22') + 0.9, at.job(null));
   for (const [id, job] of [['23', 'shift'], ['24', 'annotation'], ['25', 't-machine'], ['26', 'soul-ai'], ['27', 'staragile'], ['28', 'degree']]) { go(s(id) + 0.55, at.job(job)); go(e(id) - 0.05, at.job(job)); }
   go(s('29') + 0.6, at.job('takeoff')); go(s('29') + 1.6, at.job('takeoff')); go(e('29') - 0.2, at.job('diploma')); go(e('29') + 0.15, at.job('diploma'));

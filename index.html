@@ -23,6 +23,7 @@
 <link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/sections.css">
+<link rel="stylesheet" href="css/tins.css">
 <link rel="stylesheet" href="css/guide.css">
 <script>
   // Decide before first paint whether the opening should play. Kept inline so nothing flashes.
@@ -49,6 +50,7 @@
 <link rel="modulepreload" href="js/sections/hero.js">
 <link rel="modulepreload" href="js/sections/roles.js">
 <link rel="modulepreload" href="js/sections/films.js">
+<link rel="modulepreload" href="js/sections/tins.js">
 <link rel="modulepreload" href="js/sections/review.js">
 <link rel="modulepreload" href="js/sections/rewind.js">
 <link rel="modulepreload" href="js/sections/contact.js">
@@ -74,6 +76,7 @@
   <a class="bar__name" href="#top">Somanath Reddy</a>
   <nav class="bar__nav" aria-label="Sections">
     <a href="#work">Work</a>
+    <a href="#github">GitHub</a>
     <a href="#experience">Experience</a>
     <a href="#credits">Skills</a>
     <a href="#contact">Contact</a>
@@ -88,6 +91,7 @@
   <summary><span>Menu</span><span>Close</span></summary>
   <nav aria-label="Sections, small screens">
     <a href="#work">Work</a>
+    <a href="#github">GitHub</a>
     <a href="#experience">Experience</a>
     <a href="#credits">Skills</a>
     <a href="#contact">Contact</a>
@@ -115,7 +119,7 @@
         <img class="still" src="assets/posters/eye.webp" alt="" width="1500" height="608" decoding="async">
         <p class="hero__note"><span class="hero__note-pointer">The eye is following your cursor.</span> I worked on gaze tracking at <span class="whole">T-Machine</span>.</p>
         <button class="hero__sound" type="button" data-sound-toggle data-when-off="Play with sound" data-when-on="Sound on" hidden><i class="bars" aria-hidden="true"></i><span>Play with sound</span></button>
-        <button class="hero__play" type="button" data-tour-play data-again="Play it again" hidden><i aria-hidden="true"></i><span><span data-label>Play my intro</span> <small>3½ minutes, with sound</small></span></button>
+        <button class="hero__play" type="button" data-tour-play data-again="Play it again" hidden><i aria-hidden="true"></i><span><span data-label>Play my intro</span> <small>4 minutes, with sound</small></span></button>
       </div>
       <div class="hero__text">
         <h1>Somanath Reddy</h1>
@@ -180,6 +184,16 @@
       </div></div>
     </article>
 
+    <section class="notes" aria-label="Behind AI Finance">
+      <h4>Behind AI Finance</h4>
+      <dl>
+        <div><dt>The problem</dt><dd>Most budgeting apps tell you what you already spent. I wanted the warning to come before the money runs out.</dd></div>
+        <div><dt>How it works</dt><dd><span data-m="engineer analyst">Transactions, budgets, subscriptions, income and goals are joined on the user</span>, turned into ratios, scaled, and passed to <span data-m="developer">a network with two hidden layers, 64 and 32 wide</span>. <span data-m="engineer">Celery writes the reports</span>, and flags anyone whose spending passes 90% of their income.</dd></div>
+        <div><dt>What I&rsquo;d change</dt><dd><span data-m="auditor analyst tester">The label I trained on comes from a rule: spending above what is left of the budget. So the network partly relearns that rule.</span> A better target is next month&rsquo;s spending, which no rule can hand over.</dd></div>
+      </dl>
+    </section>
+
+
     <article class="film film--library" id="shl" data-film="library">
       <div class="film__stage"><div class="film__sheet">
         <div class="film__frame" data-guides>
@@ -202,6 +216,16 @@
       </div></div>
     </article>
 
+    <section class="notes" aria-label="Behind the recommender">
+      <h4>Behind the recommender</h4>
+      <dl>
+        <div><dt>The problem</dt><dd>Recruiters describe a job in sentences. A test catalogue is filed by product name. Matching keywords between the two misses a lot.</dd></div>
+        <div><dt>How it works</dt><dd><span data-m="engineer">The scraper opens every product page</span> for its description and length. <span data-m="developer">MiniLM turns each test into 384 numbers</span>, and a search returns the ten closest by cosine similarity. Paste a link instead of text and it reads the page for you.</dd></div>
+        <div><dt>What I&rsquo;d change</dt><dd><span data-m="auditor tester analyst">There is no scored test set yet. I&rsquo;d write down the right answers for a set of real job posts and measure how many the search finds</span>, so that a change can be proved better.</dd></div>
+      </dl>
+    </section>
+
+
     <article class="film film--face" id="facelock" data-film="face">
       <div class="film__stage"><div class="film__sheet">
         <div class="film__frame" data-guides>
@@ -222,6 +246,16 @@
       </div></div>
     </article>
 
+    <section class="notes" aria-label="Behind FaceLock">
+      <h4>Behind FaceLock</h4>
+      <dl>
+        <div><dt>The problem</dt><dd>A password proves you know something. A face proves less than people think, so everything around the match matters as much as the match.</dd></div>
+        <div><dt>How it works</dt><dd><span data-m="developer security">Django keeps the account, and a separate Flask service only compares two pictures.</span> The login waits up to 30 seconds, <span data-m="security tester">and if that service is slow, missing or broken, the answer is always no.</span></dd></div>
+        <div><dt>What I&rsquo;d change</dt><dd><span data-m="security tester">The three-try limit is kept in the session, so clearing cookies resets it, and a printed photo is not ruled out.</span> <span data-m="security">I&rsquo;d count tries per account, on the server, and add a check that the face is live.</span></dd></div>
+      </dl>
+    </section>
+
+
     <article class="film film--stage" id="quizify" data-film="stage">
       <div class="film__stage"><div class="film__sheet">
         <div class="film__frame">
@@ -241,6 +275,16 @@
       </div></div>
     </article>
 
+    <section class="notes" aria-label="Behind Quizify">
+      <h4>Behind Quizify</h4>
+      <dl>
+        <div><dt>The problem</dt><dd>Practice questions run out. A language model never does, but it does not always answer in the shape you asked for.</dd></div>
+        <div><dt>How it works</dt><dd>The prompt asks for JSON and nothing else. <span data-m="developer tester">When Gemini wraps it in extra words anyway, the app looks for the JSON inside the reply before it gives up.</span> Attempts are saved, so your score can be emailed to you.</dd></div>
+        <div><dt>What I&rsquo;d change</dt><dd><span data-m="tester auditor">The app trusts the model&rsquo;s own answer key. I&rsquo;d have a second pass check every key and drop the questions where the two disagree.</span></dd></div>
+      </dl>
+    </section>
+
+
     <div class="more" id="more-work">
       <h3 class="depth">Smaller things I learned from</h3>
       <ul>
@@ -249,6 +293,79 @@
         <li><a href="https://github.com/Somanatz/Face-Detection-Using-OpenCV-with-Webcam"><b>Webcam face detection</b><span>Finds faces in live video with OpenCV. <span data-m="security">Set as a cyber security brief</span> during my data science training.</span></a></li>
         <li><a href="https://github.com/Somanatz/Blackcofeer-Webscraping"><b>Article scorer</b><span><span data-m="engineer analyst">Fetches articles from a list of links, scores tone and readability, writes a spreadsheet.</span></span></a></li>
       </ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ GitHub -->
+  <!-- Each tin's label and the size of its reel come from the data- attributes (js/scenes/tins.js). -->
+  <section class="tins" id="github" aria-labelledby="github-title">
+    <div class="tins__stage">
+      <h2 id="github-title" class="tins__title">From my GitHub</h2>
+      <p class="tins__key">The more commits, the thicker the reel.</p>
+      <canvas class="tins__canvas" aria-hidden="true"></canvas>
+      <ol class="tins__list">
+        <li id="tin-stepwise" data-tin data-label="StepWise" data-tools="Django, Next.js, Gemini" data-dates="May to July 2025" data-commits="150" data-paint=".60 .61 .62 .34">
+          <img class="tins__still" src="assets/tins/stepwise.webp" alt="" width="960" height="760" loading="lazy" decoding="async">
+          <div class="tins__text">
+            <h3>StepWise</h3>
+            <p class="tins__lead">A school platform with four doors: student, teacher, parent and school admin.</p>
+            <p><span data-m="developer">Django serves the data and Next.js draws the pages.</span> Gemini writes lesson quizzes, summaries, translations, study suggestions and report cards. <span data-m="security">A parent can only reach a child by giving both the admission number and the school&rsquo;s code.</span></p>
+            <p class="tins__facts">Django, Next.js, Gemini. May to July 2025. 150 commits.</p>
+            <p class="tins__links"><a class="go" href="https://github.com/Somanatz/Learn_StepWise">Source code</a></p>
+          </div>
+        </li>
+        <li id="tin-detector" data-tin data-label="AI text\ndetector" data-tools="scikit-learn, Flask, Streamlit" data-dates="April 2025" data-commits="2" data-paint=".80 .60 .29 .30">
+          <img class="tins__still" src="assets/tins/detector.webp" alt="" width="960" height="760" loading="lazy" decoding="async">
+          <div class="tins__text">
+            <h3>AI text detector</h3>
+            <p class="tins__lead">Did a person write this, or a model?</p>
+            <p><span data-m="analyst developer">Trained on 341,064 texts and tested on 146,171 it had never seen: 95% accuracy.</span> <span data-m="auditor tester">The rest of the report says more. It wrongly accuses about 1 human writer in 100, and lets 13 in 100 AI texts through.</span></p>
+            <p class="tins__facts">scikit-learn, Flask, Streamlit. April 2025. 2 commits.</p>
+            <p class="tins__links"><a class="go" href="https://github.com/Somanatz/ai-text-dectector">Source code</a></p>
+          </div>
+        </li>
+        <li id="tin-pair" data-tin data-label="Pair\nprogramming" data-tools="FastAPI, WebSockets, PostgreSQL" data-dates="November 2025" data-commits="6" data-paint=".10 .17 .20 .25">
+          <img class="tins__still" src="assets/tins/pair.webp" alt="" width="960" height="760" loading="lazy" decoding="async">
+          <div class="tins__text">
+            <h3>Pair programming</h3>
+            <p class="tins__lead">Two people, one editor, every keystroke shared.</p>
+            <p><span data-m="developer">Each change goes over a WebSocket to everyone else in the room and into PostgreSQL</span>, so the code survives when they all leave. Built as a ten-hour assessment. <span data-m="security tester">It runs visitors&rsquo; Python with only 21 safe functions allowed, which is a start, not a sandbox. In real use I&rsquo;d run it in a sealed container.</span></p>
+            <p class="tins__facts">FastAPI, WebSockets, PostgreSQL. November 2025. 6 commits.</p>
+            <p class="tins__links"><a class="go" href="https://github.com/Somanatz/Pair-Programming-Application">Source code</a></p>
+          </div>
+        </li>
+        <li id="tin-chatbot" data-tin data-label="Visoma\nchatbot" data-tools="Python, Streamlit, Google Sheets" data-dates="June 2026" data-commits="2" data-paint=".33 .06 .05 .30">
+          <img class="tins__still" src="assets/tins/chatbot.webp" alt="" width="960" height="760" loading="lazy" decoding="async">
+          <div class="tins__text">
+            <h3>Visoma support chatbot</h3>
+            <p class="tins__lead">A support assistant that cannot make things up.</p>
+            <p><span data-m="tester developer">It answers from a written knowledge base instead of a language model, so every reply was written in advance.</span> <span data-m="engineer">Demo requests go straight into a Google Sheet with the time they came in.</span></p>
+            <p class="tins__facts">Python, Streamlit, Google Sheets. June 2026. 2 commits.</p>
+            <p class="tins__links"><a class="go" href="https://github.com/Somanatz/visoma-ai-support-chatbot">Source code</a></p>
+          </div>
+        </li>
+        <li id="tin-cosmic" data-tin data-label="Cosmic Task\nCounter" data-tools="JavaScript, no libraries" data-dates="December 2026" data-commits="2" data-paint=".020 .021 .026 .30">
+          <img class="tins__still" src="assets/tins/cosmic.webp" alt="" width="960" height="760" loading="lazy" decoding="async">
+          <div class="tins__text">
+            <h3>Cosmic Task Counter</h3>
+            <p class="tins__lead">A day planner with a black hole behind it.</p>
+            <p>Counters, timers, streaks and weekly reports, <span data-m="developer">all in one HTML file with nothing to install.</span> <span data-m="security">Everything you type stays in your own browser.</span></p>
+            <p class="tins__facts">JavaScript, no libraries. December 2026. 2 commits.</p>
+            <p class="tins__links"><a class="go" href="https://somanatz.github.io/cosmic-task-counter/">Open it</a> <a class="go" href="https://github.com/Somanatz/cosmic-task-counter">Source code</a></p>
+          </div>
+        </li>
+        <li id="tin-visoma" data-tin data-label="Visoma\nwebsite" data-tools="TypeScript, Next.js, Firestore" data-dates="March to April 2026" data-commits="87" data-paint=".055 .13 .095 .28">
+          <img class="tins__still" src="assets/tins/visoma.webp" alt="" width="960" height="760" loading="lazy" decoding="async">
+          <div class="tins__text">
+            <h3>Visoma website</h3>
+            <p class="tins__lead">The public site for an AI services brand.</p>
+            <p><span data-m="developer engineer">Every push to the main branch builds and publishes it through GitHub Actions.</span> <span data-m="security">Database rules let anyone read the services and only an admin change them.</span></p>
+            <p class="tins__facts">TypeScript, Next.js, Firestore. March to April 2026. 87 commits.</p>
+            <p class="tins__links"><a class="go" href="https://www.visoma.in/">Open it</a> <a class="go" href="https://github.com/Somanatz/visoma.in">Source code</a></p>
+          </div>
+        </li>
+      </ol>
+      <p class="tins__all"><a class="go" href="https://github.com/Somanatz?tab=repositories">All my repositories</a></p>
     </div>
   </section>
 
